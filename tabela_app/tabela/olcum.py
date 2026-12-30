@@ -212,7 +212,7 @@ def resim(hesap):
 	yollar = "".join(
 		f'<path fill="{p["renk"] if p["renk"].startswith("#") else "#999999"}" fill-rule="evenodd" stroke="#888" stroke-width=".5"'
 		f' opacity="{1 if p["grup"] in dahil else .15}" d="{_yol(p["dis"], 0, 0, k, p["delikler"])}"/>' for p in c["parcalar"])
-	bolum = [_kutu(f"Çizim: {_cm(c['en'])} × {_cm(c['boy'])} cm", c["en"] * k, c["boy"] * k, yollar, "Soluk görünen gruplar hesaba katılmaz.")]
+	bolum = [_kutu(f"Programın okuduğu parçalar: {_cm(c['en'])} × {_cm(c['boy'])} cm", c["en"] * k, c["boy"] * k, yollar, "Soluk görünen gruplar hesaba katılmaz.")]
 	gorulen = {}
 	for s in hesap.malzemeler:
 		if s.olcu != YERLESIM:

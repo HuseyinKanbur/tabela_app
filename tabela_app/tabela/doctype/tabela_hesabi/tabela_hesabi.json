@@ -4,7 +4,7 @@
  "module": "Tabela",
  "engine": "InnoDB",
  "creation": "2026-12-30 00:00:00.000000",
- "modified": "2026-12-30 12:00:00.000000",
+ "modified": "2026-12-30 15:40:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "actions": [],
@@ -29,6 +29,8 @@
   "cb_svg",
   "svg_olcek",
   "svg_iz",
+  "sb_goster",
+  "svg_goster",
   "sb_grup",
   "gruplar",
   "uyarilar",
@@ -182,6 +184,17 @@
    "hidden": 1,
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "sb_goster",
+   "fieldtype": "Section Break",
+   "label": "Yüklenen Çizim",
+   "depends_on": "svg_dosya"
+  },
+  {
+   "fieldname": "svg_goster",
+   "fieldtype": "HTML",
+   "label": "Yüklenen Çizim"
   },
   {
    "fieldname": "sb_grup",

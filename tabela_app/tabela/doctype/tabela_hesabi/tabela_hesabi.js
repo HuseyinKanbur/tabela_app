@@ -39,6 +39,27 @@ const anlik_hesap = frappe.utils.debounce((frm) => {
 	});
 }, 500);
 
+// Dosya <img> içinde açılır: çizim olduğu gibi görünür, içindeki betikler çalışmaz
+function svg_goster(frm) {
+	const kutu = $(frm.fields_dict.svg_goster.wrapper).empty();
+	const adres = frm.doc.svg_dosya;
+	if (!adres) return;
+	const resim = (yukseklik) =>
+		$('<img alt="Yüklenen SVG çizimi">')
+			.attr("src", encodeURI(decodeURI(adres)))
+			.css({ width: "100%", maxHeight: yukseklik, objectFit: "contain", background: "#fff", border: "1px solid var(--border-color)", borderRadius: "8px", padding: "8px" });
+	resim("420px")
+		.css("cursor", "zoom-in")
+		.on("click", () => {
+			const d = new frappe.ui.Dialog({ title: frm.doc.baslik || "Yüklenen Çizim", size: "extra-large" });
+			resim("80vh").appendTo(d.body);
+			d.show();
+		})
+		.on("error", () => kutu.text("Çizim gösterilemedi. Dosyayı yeniden ekleyin."))
+		.appendTo(kutu);
+	$('<div class="text-muted small" style="margin-top:4px"></div>').text("Büyütmek için çizime tıklayın.").appendTo(kutu);
+}
+
 function onizleme_goster(frm) {
 	const kutu = $(frm.fields_dict.onizleme.wrapper).empty();
 	if (frm.is_new() || !frm.doc.svg_dosya) return;
@@ -62,6 +83,7 @@ frappe.ui.form.on("Tabela Hesabi", {
 		frm.set_df_property("gruplar", "cannot_add_rows", true);
 		frm.set_df_property("gruplar", "cannot_delete_rows", true);
 		frm.trigger("dugmeler");
+		svg_goster(frm);
 		onizleme_goster(frm);
 	},
 	dugmeler(frm) {
@@ -116,6 +138,7 @@ frappe.ui.form.on("Tabela Hesabi", {
 		d.show();
 	},
 	svg_dosya(frm) {
+		svg_goster(frm);
 		if (!frm.doc.svg_dosya) return;
 		if (!frm.doc.baslik) {
 			const ad = decodeURIComponent(frm.doc.svg_dosya.split("/").pop()).replace(/\.svg$/i, "").replace(/_/g, " ");
