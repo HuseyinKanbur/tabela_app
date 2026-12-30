@@ -26,6 +26,7 @@ frappe.ui.form.on("Tabela Hesabi", {
 		} else {
 			frm.add_custom_button("Reçete (BOM) Oluştur", () => { calistir("recete_yap", "BOM"); });
 			frm.add_custom_button("Teklif Oluştur", () => { calistir("teklif_yap", "Quotation"); });
+			if (!frm.doc.is_karti) frm.add_custom_button("İş Kartı Aç", () => { calistir("is_karti_ac", "Tabela Isi"); });
 		}
 		frm.add_custom_button("Fiyatları Güncelle", () => { calistir("fiyat_guncelle"); });
 	},

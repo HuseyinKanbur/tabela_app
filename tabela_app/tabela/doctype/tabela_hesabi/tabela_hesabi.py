@@ -135,6 +135,17 @@ def recete_yap(name):
 
 
 @frappe.whitelist(methods=["POST"])
+def is_karti_ac(name):
+	from tabela_app.tabela.doctype.tabela_isi.tabela_isi import hesaptan_is
+	doc = _hazir(name)
+	if not doc.tabela_tipi:
+		frappe.throw("Tabela Tipi alanını seçin.")
+	if doc.is_karti and frappe.db.get_value("Tabela Isi", doc.is_karti, "durum") not in (None, "İptal"):
+		frappe.throw(f"Bu hesabın iş kartı var: {doc.is_karti}")
+	return hesaptan_is(doc).name
+
+
+@frappe.whitelist(methods=["POST"])
 def teklif_yap(name):
 	doc = _hazir(name)
 	if not doc.musteri:

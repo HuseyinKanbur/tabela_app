@@ -16,6 +16,7 @@
   "naming_series",
   "baslik",
   "tabela_tipi",
+  "isik_tipi",
   "musteri",
   "urun",
   "cb1",
@@ -62,6 +63,7 @@
   "recete",
   "cb9",
   "teklif",
+  "is_karti",
   "sb8",
   "notlar"
  ],
@@ -89,6 +91,13 @@
    "options": "Tabela Tipi",
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "isik_tipi",
+   "label": "Işık Tipi",
+   "fieldtype": "Select",
+   "options": "Işıksız\nÖnden Işıklı\nArkadan Işıklı\nÖnden ve Arkadan Işıklı\nİçten Işıklı",
+   "default": "Işıksız"
   },
   {
    "fieldname": "musteri",
@@ -371,6 +380,14 @@
    "label": "Teklif",
    "fieldtype": "Link",
    "options": "Quotation",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "is_karti",
+   "label": "İş Kartı",
+   "fieldtype": "Link",
+   "options": "Tabela Isi",
    "read_only": 1,
    "no_copy": 1
   },

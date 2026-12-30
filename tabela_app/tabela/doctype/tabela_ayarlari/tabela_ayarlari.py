@@ -39,6 +39,12 @@ def fiyat_yukle():
 	ayar.update(_sec(veri.get("ayarlar", {}), "Tabela Ayarlari", haric=("fiyat_dosyasi",)))
 	ayar.save()
 	sayi = {}
+	for s in veri.get("islemler", []):
+		if s.get("istasyon") and not frappe.db.exists("Tabela Istasyon", s["istasyon"]):
+			frappe.get_doc({"doctype": "Tabela Istasyon", "istasyon_adi": s["istasyon"]}).insert()
+	for t in veri.get("tipler", []):
+		if not frappe.db.exists("Tabela Tipi", t["tip_adi"]):
+			frappe.get_doc({**t, "doctype": "Tabela Tipi"}).insert()
 	for anahtar, dt, ad in (("malzemeler", "Tabela Malzeme", "malzeme_adi"), ("islemler", "Tabela Islem", "islem_adi")):
 		for satir in veri.get(anahtar, []):
 			degerler = _sec(satir, dt, haric=("urun",))

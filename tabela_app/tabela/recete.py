@@ -141,7 +141,9 @@ def teklif_olustur(hesap):
 	teklif = frappe.get_doc({
 		"doctype": "Quotation", "quotation_to": "Customer", "party_name": hesap.musteri, "company": _sirket(),
 		"currency": "TRY", "conversion_rate": 1, "order_type": "Sales", "ignore_pricing_rule": 1,
-		"items": [{"item_code": hesap.urun, "qty": hesap.adet, "rate": flt(hesap.satis / hesap.adet, 2), "description": hesap.olcu_yazisi()}],
+		"items": [{"item_code": hesap.urun, "qty": hesap.adet, "rate": flt(hesap.satis / hesap.adet, 2), "description": hesap.olcu_yazisi(),
+			"tabela_hesabi": hesap.name, "tabela_tipi": hesap.tabela_tipi, "tabela_isik_tipi": hesap.isik_tipi,
+			"tabela_en_cm": hesap.en_cm, "tabela_boy_cm": hesap.boy_cm}],
 	})
 	teklif.insert(ignore_permissions=True)
 	return teklif.name

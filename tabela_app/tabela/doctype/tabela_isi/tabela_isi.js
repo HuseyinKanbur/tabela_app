@@ -1,3 +1,5 @@
+const TABELA_BITEN = ["Tamamlandı", "Atlandı"];
+
 frappe.ui.form.on("Tabela Isi", {
 	refresh(frm) {
 		frm.set_df_property("asamalar", "cannot_add_rows", true);
@@ -13,19 +15,22 @@ frappe.ui.form.on("Tabela Isi", {
 				.text(etiket)
 				.on("click", () => { islev(); })
 				.appendTo(satir_ici);
+
 		const d = frm.doc;
 		if (["Teslim Edildi", "İptal"].includes(d.durum)) return;
-
-		const satir = (d.asamalar || []).find((a) => !["Tamamlandı", "Atlandı"].includes(a.durum));
+		const no = (a) => a.grup || a.idx;
+		const acik = (d.asamalar || []).filter((a) => !TABELA_BITEN.includes(a.durum));
+		const ilk = Math.min(...acik.map(no));
+		const sira = acik.filter((a) => no(a) === ilk);
 		const yonetici = frappe.user.has_role("Tabela Yonetici") || frappe.user.has_role("System Manager");
-		const calistir = (islem, ek = {}) => {
+		const calistir = (islem, asama, ek = {}) => {
 			if (frm.is_dirty()) {
 				frappe.msgprint("Önce değişiklikleri kaydedin.");
 				return;
 			}
 			frappe.call({
 				method: "tabela_app.tabela.doctype.tabela_isi.tabela_isi.asama_islemi",
-				args: { name: d.name, islem, asama: satir && satir.asama, ...ek },
+				args: { name: d.name, islem, asama, ...ek },
 				freeze: true,
 				callback: () => frm.reload_doc(),
 			});
@@ -39,25 +44,29 @@ frappe.ui.form.on("Tabela Isi", {
 			dugme("Devam Et", () => calistir("Devam"), true);
 			return;
 		}
-		if (!satir) return;
 
-		if (satir.durum === "Devam Ediyor") {
-			dugme(`Bitir: ${satir.asama}`, () => calistir("Bitir"), true);
-			dugme("Durdur", () => calistir("Durdur"));
-		} else {
-			dugme(`Başla: ${satir.asama}`, () => calistir("Başla"), true);
-		}
-		dugme("Beklemeye Al", () =>
-			frappe.prompt(
-				[{ fieldname: "neden", fieldtype: "Small Text", label: "Neden bekliyor?", reqd: 1 }],
-				(v) => calistir("Beklet", { neden: v.neden }),
-				"Beklemeye Al"
-			)
-		);
-		if (yonetici) {
-			dugme("Aşamayı Atla", () =>
-				frappe.confirm(`${satir.asama} aşaması atlansın mı?`, () => calistir("Atla"))
-			);
+		sira.forEach((a) => {
+			const ek = sira.length > 1 ? `: ${a.asama}` : "";
+			if (a.durum === "Devam Ediyor") {
+				dugme(a.fason ? `Fasondan Geldi: ${a.asama}` : `Bitir: ${a.asama}`, () => calistir("Bitir", a.asama), true);
+				if (!a.fason) dugme(`Durdur${ek}`, () => calistir("Durdur", a.asama));
+			} else {
+				dugme(a.fason ? `Fasona Gönder: ${a.asama}` : `Başla: ${a.asama}`, () => calistir("Başla", a.asama), true);
+			}
+			if (yonetici) {
+				dugme(`Aşamayı Atla${ek}`, () => {
+					frappe.confirm(`${a.asama} aşaması atlansın mı?`, () => calistir("Atla", a.asama));
+				});
+			}
+		});
+		if (sira.length) {
+			dugme("Beklemeye Al", () => {
+				frappe.prompt(
+					[{ fieldname: "neden", fieldtype: "Small Text", label: "Neden bekliyor?", reqd: 1 }],
+					(v) => calistir("Beklet", null, { neden: v.neden }),
+					"Beklemeye Al"
+				);
+			});
 		}
 	},
 });

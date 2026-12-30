@@ -20,7 +20,8 @@
   "dakika",
   "birim_ucret",
   "kisi",
-  "istasyon"
+  "istasyon",
+  "asama"
  ],
  "fields": [
   {
@@ -76,9 +77,16 @@
   {
    "fieldname": "istasyon",
    "label": "İstasyon",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "description": "Örn: CNC Router, Pleksi Lazer, UV Baskı"
+   "fieldtype": "Link",
+   "options": "Tabela Istasyon",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "asama",
+   "label": "Üretim Aşaması",
+   "fieldtype": "Select",
+   "options": "\nKesim\nBüküm\nKaynak\nPolisaj\nBoya\nBaskı ve Folyo\nLED Montaj\nBirleştirme\nElektrik Test\nPaketleme",
+   "description": "Bu işin süresi iş kartında hangi aşamaya yazılsın"
   }
  ],
  "permissions": [

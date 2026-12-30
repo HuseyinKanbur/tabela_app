@@ -25,11 +25,14 @@
   "guncel_asama",
   "bekleme_nedeni",
   "teslim_tarihi",
+  "tahmini_bitis",
+  "yetismez",
   "sb_siparis",
   "satis_siparisi",
   "musteri",
   "cb2",
   "urun",
+  "hesap",
   "siparis_satiri",
   "sb_olcu",
   "en_cm",
@@ -39,7 +42,26 @@
   "gorsel",
   "notlar",
   "sb_asama",
-  "asamalar"
+  "asamalar",
+  "sb_fason",
+  "fasonlar",
+  "sb_malzeme",
+  "malzemeler",
+  "malzeme_girildi",
+  "sb_maliyet",
+  "satis",
+  "plan_malzeme",
+  "plan_iscilik",
+  "plan_fason",
+  "plan_maliyet",
+  "plan_kar",
+  "cb_maliyet",
+  "sabit_iscilik",
+  "gercek_malzeme",
+  "gercek_iscilik",
+  "gercek_fason",
+  "gercek_maliyet",
+  "gercek_kar"
  ],
  "fields": [
   {
@@ -133,6 +155,22 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "tahmini_bitis",
+   "label": "Planlanan Bitiş",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "yetismez",
+   "label": "Teslime Yetişmiyor",
+   "fieldtype": "Check",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "sb_siparis",
    "fieldtype": "Section Break",
    "label": "Sipariş"
@@ -162,6 +200,15 @@
    "label": "Ürün",
    "fieldtype": "Link",
    "options": "Item"
+  },
+  {
+   "fieldname": "hesap",
+   "label": "Maliyet Hesabı",
+   "fieldtype": "Link",
+   "options": "Tabela Hesabi",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "siparis_satiri",
@@ -220,6 +267,157 @@
    "options": "Tabela Isi Asama",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "sb_fason",
+   "fieldtype": "Section Break",
+   "label": "Fason"
+  },
+  {
+   "fieldname": "fasonlar",
+   "label": "Fason İşler",
+   "fieldtype": "Table",
+   "options": "Tabela Is Fason",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_malzeme",
+   "fieldtype": "Section Break",
+   "label": "Malzeme"
+  },
+  {
+   "fieldname": "malzemeler",
+   "label": "Malzemeler",
+   "fieldtype": "Table",
+   "options": "Tabela Is Malzeme",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "malzeme_girildi",
+   "label": "Kullanılan malzeme girildi",
+   "fieldtype": "Check",
+   "default": "0",
+   "no_copy": 1,
+   "description": "İşaretlenene kadar maliyette planlanan malzeme kullanılır"
+  },
+  {
+   "fieldname": "sb_maliyet",
+   "fieldtype": "Section Break",
+   "label": "Maliyet ve Kâr",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "satis",
+   "label": "Satış (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "plan_malzeme",
+   "label": "Plan Malzeme",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "plan_iscilik",
+   "label": "Plan İşçilik",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "plan_fason",
+   "label": "Plan Fason",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "plan_maliyet",
+   "label": "Plan Maliyet",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "plan_kar",
+   "label": "Plan Kâr",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cb_maliyet",
+   "fieldtype": "Column Break",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "sabit_iscilik",
+   "label": "Birim Ücretli İşçilik",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "gercek_malzeme",
+   "label": "Gerçek Malzeme",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "gercek_iscilik",
+   "label": "Gerçek İşçilik",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "gercek_fason",
+   "label": "Gerçek Fason",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "gercek_maliyet",
+   "label": "Gerçek Maliyet",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "gercek_kar",
+   "label": "Gerçek Kâr",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "permlevel": 1,
+   "no_copy": 1
   }
  ],
  "permissions": [
@@ -259,6 +457,18 @@
    "read": 1,
    "report": 1,
    "print": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Tabela Yonetici",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
   }
  ],
  "autoname": "naming_series:",

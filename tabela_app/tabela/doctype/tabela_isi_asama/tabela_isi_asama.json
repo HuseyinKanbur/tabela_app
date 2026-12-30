@@ -14,12 +14,20 @@
  "sort_order": "DESC",
  "field_order": [
   "asama",
+  "istasyon",
   "durum",
+  "plan_dk",
   "sure_dk",
-  "tahmini_saat",
+  "plan_bitis",
   "personel",
   "bitis",
   "baslangic",
+  "tahmini_saat",
+  "plan_baslangic",
+  "grup",
+  "fason",
+  "kisi",
+  "dk_ucret",
   "son_baslangic"
  ],
  "fields": [
@@ -29,6 +37,15 @@
    "fieldtype": "Select",
    "options": "Kesim\nBüküm\nKaynak\nPolisaj\nBoya\nBaskı ve Folyo\nLED Montaj\nBirleştirme\nElektrik Test\nPaketleme",
    "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "istasyon",
+   "label": "İstasyon",
+   "fieldtype": "Link",
+   "options": "Tabela Istasyon",
    "read_only": 1,
    "in_list_view": 1,
    "columns": 2
@@ -44,6 +61,15 @@
    "columns": 2
   },
   {
+   "fieldname": "plan_dk",
+   "label": "Plan (dk)",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "precision": "0"
+  },
+  {
    "fieldname": "sure_dk",
    "label": "Süre (dk)",
    "fieldtype": "Float",
@@ -53,35 +79,70 @@
    "precision": "1"
   },
   {
-   "fieldname": "tahmini_saat",
-   "label": "Tahmini (saat)",
-   "fieldtype": "Float",
+   "fieldname": "plan_bitis",
+   "label": "Plan Bitiş",
+   "fieldtype": "Date",
    "read_only": 1,
    "in_list_view": 1,
-   "columns": 1
+   "columns": 2
   },
   {
    "fieldname": "personel",
    "label": "Yapan",
    "fieldtype": "Link",
    "options": "User",
-   "read_only": 1,
-   "in_list_view": 1,
-   "columns": 2
+   "read_only": 1
   },
   {
    "fieldname": "bitis",
    "label": "Bitiş",
    "fieldtype": "Datetime",
-   "read_only": 1,
-   "in_list_view": 1,
-   "columns": 2
+   "read_only": 1
   },
   {
    "fieldname": "baslangic",
    "label": "İlk Başlangıç",
    "fieldtype": "Datetime",
    "read_only": 1
+  },
+  {
+   "fieldname": "tahmini_saat",
+   "label": "Tahmini (saat)",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "plan_baslangic",
+   "label": "Plan Başlangıç",
+   "fieldtype": "Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "grup",
+   "label": "Sıra No",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fason",
+   "label": "Fason",
+   "fieldtype": "Check",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kisi",
+   "label": "Kişi",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "default": "1"
+  },
+  {
+   "fieldname": "dk_ucret",
+   "label": "Dakika Ücreti",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "permlevel": 1,
+   "precision": "2"
   },
   {
    "fieldname": "son_baslangic",

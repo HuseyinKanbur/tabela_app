@@ -25,6 +25,9 @@
   "cb2",
   "kar_reklamci",
   "vergi_orani",
+  "sb_plan",
+  "cumartesi",
+  "varsayilan_dk",
   "sb3",
   "fiyat_dosyasi"
  ],
@@ -90,6 +93,23 @@
    "fieldname": "vergi_orani",
    "label": "Kâr Üzerinden Vergi",
    "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "sb_plan",
+   "fieldtype": "Section Break",
+   "label": "Planlama"
+  },
+  {
+   "fieldname": "cumartesi",
+   "label": "Cumartesi çalışılıyor",
+   "fieldtype": "Check",
+   "default": "1"
+  },
+  {
+   "fieldname": "varsayilan_dk",
+   "label": "Süresi Bilinmeyen Aşama (dk)",
+   "fieldtype": "Int",
+   "default": "60"
   },
   {
    "fieldname": "sb3",

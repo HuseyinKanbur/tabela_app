@@ -8,6 +8,8 @@ required_apps = ["erpnext"]
 
 before_install = "tabela_app.install.before_install"
 after_install = "tabela_app.install.after_install"
+after_migrate = "tabela_app.install.after_migrate"
+scheduler_events = {"daily": ["tabela_app.tabela.planlama.planla"]}
 
 _isi = "tabela_app.tabela.doctype.tabela_isi.tabela_isi"
 doc_events = {

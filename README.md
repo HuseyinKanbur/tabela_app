@@ -45,6 +45,15 @@ bench restart
 - **Reçete (BOM) Oluştur** ERPNext reçetesini, **Teklif Oluştur** taslak teklifi açar.
 - Hesap ve fiyatları yalnızca Tabela Yonetici ve System Manager görür.
 
+## İş kartı, fason ve plan
+
+- **Teklif > Satış Siparişi** yolunda hesap iş kartına kadar taşınır: plan süre, malzeme ve maliyet kartta görünür.
+- **Tabela Istasyon**: kişi, günlük saat ve fason dönüş süresi. Kapasite buradan hesaplanır.
+- **Tabela Tipi** satırlarında aynı **Sıra No** verilen aşamalar aynı anda yürür.
+- Fason aşamalarda **Fasona Gönder** ve **Fasondan Geldi** düğmeleri tarihleri yazar.
+- Plan her gece ve yeni iş açılınca yenilenir. Elle: Tabela İşi listesi > **Yeniden Planla**.
+- Raporlar: **Tabela Istasyon Doluluk**, **Tabela Is Karliligi**, **Tabela Malzeme Ihtiyaci**.
+
 ## Bu sürümde olmayanlar
 
-QR kod, stoktan malzeme düşümü, maliyet raporu, bildirim ve aynı anda yürüyen paralel aşamalar.
+QR kod, ERPNext stok hareketi ve ERPNext İş Emri (Work Order) kaydı. Süre ve maliyet Tabela İşi üzerinde izlenir.
