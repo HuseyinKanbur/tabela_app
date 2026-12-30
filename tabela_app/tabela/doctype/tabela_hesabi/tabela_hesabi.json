@@ -4,7 +4,7 @@
  "module": "Tabela",
  "engine": "InnoDB",
  "creation": "2026-12-30 00:00:00.000000",
- "modified": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "actions": [],
@@ -15,8 +15,6 @@
  "field_order": [
   "naming_series",
   "baslik",
-  "tabela_tipi",
-  "isik_tipi",
   "musteri",
   "urun",
   "cb1",
@@ -26,6 +24,15 @@
   "adet_basina",
   "toplam_m2",
   "sablon",
+  "sb_svg",
+  "svg_dosya",
+  "cb_svg",
+  "svg_olcek",
+  "svg_iz",
+  "sb_grup",
+  "gruplar",
+  "uyarilar",
+  "onizleme",
   "sb1",
   "malzemeler",
   "sb2",
@@ -60,10 +67,7 @@
   "net_kalan",
   "net_oran",
   "sb7",
-  "recete",
-  "cb9",
   "teklif",
-  "is_karti",
   "sb8",
   "notlar"
  ],
@@ -85,21 +89,6 @@
    "in_global_search": 1
   },
   {
-   "fieldname": "tabela_tipi",
-   "label": "Tabela Tipi",
-   "fieldtype": "Link",
-   "options": "Tabela Tipi",
-   "in_list_view": 1,
-   "in_standard_filter": 1
-  },
-  {
-   "fieldname": "isik_tipi",
-   "label": "Işık Tipi",
-   "fieldtype": "Select",
-   "options": "Işıksız\nÖnden Işıklı\nArkadan Işıklı\nÖnden ve Arkadan Işıklı\nİçten Işıklı",
-   "default": "Işıksız"
-  },
-  {
    "fieldname": "musteri",
    "label": "Müşteri",
    "fieldtype": "Link",
@@ -113,7 +102,7 @@
    "label": "Tabela Ürünü",
    "fieldtype": "Link",
    "options": "Item",
-   "description": "Reçete ve teklif için gerekli"
+   "description": "Teklif için gerekli"
   },
   {
    "fieldname": "cb1",
@@ -140,10 +129,10 @@
   },
   {
    "fieldname": "adet_basina",
-   "label": "Miktarlar 1 adet için",
+   "label": "Elle girilen miktarlar 1 adet için",
    "fieldtype": "Check",
    "default": "0",
-   "description": "İşaretliyse malzeme ve işçilik adetle çarpılır. İşaretli değilse miktarlar işin tamamıdır. Fason her zaman işin tamamıdır."
+   "description": "Çizimden gelen miktarlar her zaman adetle çarpılır. Fason tutarı işin tamamıdır."
   },
   {
    "fieldname": "toplam_m2",
@@ -154,11 +143,71 @@
   },
   {
    "fieldname": "sablon",
-   "label": "Şablon",
+   "label": "Ürün Şablonu",
    "fieldtype": "Check",
    "default": "0",
    "in_standard_filter": 1,
+   "no_copy": 1,
+   "description": "İşaretlenirse “Ürün Ekle” listesinde çıkar"
+  },
+  {
+   "fieldname": "sb_svg",
+   "fieldtype": "Section Break",
+   "label": "Çizim (SVG)"
+  },
+  {
+   "fieldname": "svg_dosya",
+   "label": "SVG Dosyası",
+   "fieldtype": "Attach",
+   "no_copy": 1,
+   "description": "Corel'den birebir ölçüde, yazılar eğriye çevrilmiş olarak kaydedin"
+  },
+  {
+   "fieldname": "cb_svg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "svg_olcek",
+   "label": "Çizim Ölçeği",
+   "fieldtype": "Select",
+   "options": "1\n10\n100",
+   "default": "1",
+   "no_copy": 1,
+   "description": "1: birebir. 1/10 çizdiyseniz 10 seçin."
+  },
+  {
+   "fieldname": "svg_iz",
+   "label": "SVG İzi",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "sb_grup",
+   "fieldtype": "Section Break",
+   "label": "Çizimdeki Parça Grupları",
+   "depends_on": "eval:doc.svg_dosya || doc.uyarilar"
+  },
+  {
+   "fieldname": "gruplar",
+   "label": "Parça Grupları",
+   "fieldtype": "Table",
+   "options": "Tabela Hesap Grup",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "uyarilar",
+   "label": "Dikkat",
+   "fieldtype": "Small Text",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "uyarilar"
+  },
+  {
+   "fieldname": "onizleme",
+   "label": "Önizleme",
+   "fieldtype": "HTML"
   },
   {
    "fieldname": "sb1",
@@ -364,30 +413,10 @@
    "label": "Bağlantılar"
   },
   {
-   "fieldname": "recete",
-   "label": "Reçete (BOM)",
-   "fieldtype": "Link",
-   "options": "BOM",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "cb9",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "teklif",
    "label": "Teklif",
    "fieldtype": "Link",
    "options": "Quotation",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "is_karti",
-   "label": "İş Kartı",
-   "fieldtype": "Link",
-   "options": "Tabela Isi",
    "read_only": 1,
    "no_copy": 1
   },

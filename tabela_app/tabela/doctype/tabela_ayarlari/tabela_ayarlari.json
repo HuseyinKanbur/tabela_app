@@ -4,7 +4,7 @@
  "module": "Tabela",
  "engine": "InnoDB",
  "creation": "2026-12-30 00:00:00.000000",
- "modified": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "actions": [],
@@ -25,9 +25,10 @@
   "cb2",
   "kar_reklamci",
   "vergi_orani",
-  "sb_plan",
-  "cumartesi",
-  "varsayilan_dk",
+  "sb_yer",
+  "parca_boslugu",
+  "cb_yer",
+  "kenar_payi",
   "sb3",
   "fiyat_dosyasi"
  ],
@@ -95,21 +96,27 @@
    "fieldtype": "Percent"
   },
   {
-   "fieldname": "sb_plan",
+   "fieldname": "sb_yer",
    "fieldtype": "Section Break",
-   "label": "Planlama"
+   "label": "Tabakaya Yerleşim"
   },
   {
-   "fieldname": "cumartesi",
-   "label": "Cumartesi çalışılıyor",
-   "fieldtype": "Check",
-   "default": "1"
+   "fieldname": "parca_boslugu",
+   "label": "Parçalar Arası Boşluk (mm)",
+   "fieldtype": "Float",
+   "precision": "1",
+   "default": "8"
   },
   {
-   "fieldname": "varsayilan_dk",
-   "label": "Süresi Bilinmeyen Aşama (dk)",
-   "fieldtype": "Int",
-   "default": "60"
+   "fieldname": "cb_yer",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "kenar_payi",
+   "label": "Tabaka Kenar Payı (mm)",
+   "fieldtype": "Float",
+   "precision": "1",
+   "default": "10"
   },
   {
    "fieldname": "sb3",

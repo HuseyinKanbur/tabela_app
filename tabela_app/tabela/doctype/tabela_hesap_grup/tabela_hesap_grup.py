@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class TabelaTipiAsama(Document):
+class TabelaHesapGrup(Document):
 	pass

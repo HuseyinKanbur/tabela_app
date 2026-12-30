@@ -4,7 +4,7 @@
  "module": "Tabela",
  "engine": "InnoDB",
  "creation": "2026-12-30 00:00:00.000000",
- "modified": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "actions": [],
@@ -13,15 +13,27 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "field_order": [
+  "grup",
   "islem",
+  "olcu",
+  "katsayi",
   "miktar",
   "dakika",
   "kisi",
   "ucret",
   "tutar",
-  "ucret_tipi"
+  "ucret_tipi",
+  "kaynak"
  ],
  "fields": [
+  {
+   "fieldname": "grup",
+   "label": "Parça Grubu",
+   "fieldtype": "Autocomplete",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Boşsa bütün gruplar"
+  },
   {
    "fieldname": "islem",
    "label": "İşlem",
@@ -29,7 +41,23 @@
    "options": "Tabela Islem",
    "reqd": 1,
    "in_list_view": 1,
-   "columns": 3
+   "columns": 2
+  },
+  {
+   "fieldname": "olcu",
+   "label": "Miktar Kaynağı",
+   "fieldtype": "Select",
+   "options": "\nElle\nHarf Çevresi (m)\nDış Çevre (m)\nHarf Alanı (m²)\nParça Sayısı\nKutu Alanı (m²)\nKutu Çevresi (m)\nTabela Adedi",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "katsayi",
+   "label": "Katsayı",
+   "fieldtype": "Float",
+   "precision": "3",
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "miktar",
@@ -51,17 +79,13 @@
   {
    "fieldname": "kisi",
    "label": "Kişi",
-   "fieldtype": "Int",
-   "in_list_view": 1,
-   "columns": 1
+   "fieldtype": "Int"
   },
   {
    "fieldname": "ucret",
    "label": "Ücret (TL)",
    "fieldtype": "Float",
    "precision": "4",
-   "in_list_view": 1,
-   "columns": 2,
    "read_only": 1
   },
   {
@@ -70,13 +94,20 @@
    "fieldtype": "Float",
    "precision": "2",
    "in_list_view": 1,
-   "columns": 2,
+   "columns": 1,
    "read_only": 1
   },
   {
    "fieldname": "ucret_tipi",
    "label": "Ücret Tipi",
    "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kaynak",
+   "label": "Fiyat Kaynağı",
+   "fieldtype": "Data",
+   "hidden": 1,
    "read_only": 1
   }
  ],

@@ -4,7 +4,7 @@
  "module": "Tabela",
  "engine": "InnoDB",
  "creation": "2026-12-30 00:00:00.000000",
- "modified": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "actions": [],
@@ -16,11 +16,18 @@
   "malzeme_adi",
   "hesap_tipi",
   "tabaka_eni",
+  "tabaka_boyu",
+  "tam_tabaka",
   "cb1",
   "birim_fiyat",
   "para_birimi",
-  "urun",
-  "pasif"
+  "pasif",
+  "sb_olcu",
+  "olcu",
+  "katsayi",
+  "cb_olcu",
+  "led",
+  "watt"
  ],
  "fields": [
   {
@@ -50,6 +57,22 @@
    "mandatory_depends_on": "eval:doc.hesap_tipi=='Alan (m²)'"
   },
   {
+   "fieldname": "tabaka_boyu",
+   "label": "Tabaka Boyu (m)",
+   "fieldtype": "Float",
+   "precision": "3",
+   "depends_on": "eval:doc.hesap_tipi=='Alan (m²)'",
+   "description": "Rulo ise boş bırakın"
+  },
+  {
+   "fieldname": "tam_tabaka",
+   "label": "Tam tabaka say",
+   "fieldtype": "Check",
+   "default": "0",
+   "depends_on": "eval:doc.tabaka_boyu",
+   "description": "Artan parça da işe yazılır"
+  },
+  {
    "fieldname": "cb1",
    "fieldtype": "Column Break"
   },
@@ -70,18 +93,48 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "urun",
-   "label": "ERPNext Ürünü",
-   "fieldtype": "Link",
-   "options": "Item",
-   "no_copy": 1,
-   "description": "Boş bırakılırsa ilk reçetede otomatik açılır"
-  },
-  {
    "fieldname": "pasif",
    "label": "Kullanım Dışı",
    "fieldtype": "Check",
    "default": "0"
+  },
+  {
+   "fieldname": "sb_olcu",
+   "fieldtype": "Section Break",
+   "label": "Çizimden Hesap"
+  },
+  {
+   "fieldname": "olcu",
+   "label": "Miktar Kaynağı",
+   "fieldtype": "Select",
+   "options": "Elle\nYerleşim (tabaka)\nHarf Çevresi (m)\nDış Çevre (m)\nHarf Alanı (m²)\nParça Sayısı\nKutu Alanı (m²)\nKutu Çevresi (m)\nTabela Adedi\nLED Gücü (W)",
+   "default": "Elle",
+   "description": "Hesaba eklenince miktar nereden bulunsun"
+  },
+  {
+   "fieldname": "katsayi",
+   "label": "Katsayı",
+   "fieldtype": "Float",
+   "precision": "3",
+   "default": "1",
+   "description": "Örn: LED için m² başına adet, LED gücünde pay için 1,2"
+  },
+  {
+   "fieldname": "cb_olcu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "led",
+   "label": "LED",
+   "fieldtype": "Check",
+   "default": "0"
+  },
+  {
+   "fieldname": "watt",
+   "label": "Güç (watt)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "description": "LED'in veya trafonun gücü"
   }
  ],
  "permissions": [

@@ -1,17 +1,16 @@
-# Tabela: ERPNext 15 ve 16 için üretim takibi ve maliyet hesabı
+# Tabela: SVG'den malzeme ve fiyat hesabı
+
+ERPNext 15 ve 16. Corel çiziminden parçaları okur, tabakaya dizer, malzemeyi, işçiliği ve satış fiyatını hesaplar.
 
 ## Kurulum
 
-Önce bir deneme sitesine kurun ve canlı sitenin yedeğini alın. Sonra:
-
 ```bash
+cd ~/frappe-bench
 bench get-app https://github.com/HuseyinKanbur/tabela_app
 bench --site <site-adi> install-app tabela_app
 bench --site <site-adi> migrate
 bench restart
 ```
-
-Uygulama özel kod içerdiği için sunucuda bench erişimi gerekir.
 
 ## Güncelleme
 
@@ -24,36 +23,25 @@ bench --site <site-adi> migrate
 bench restart
 ```
 
-## İlk ayar
-
-1. Ustalara **Tabela Usta**, atölye sorumlusuna **Tabela Yonetici** rolünü verin.
-2. Sattığınız tabela ürünlerinde **Tabela Tipi** alanını doldurun.
-3. **Tabela Tipi** listesinden aşamaları ve tahmini süreleri düzenleyin.
-
 ## Kullanım
 
-- Satış siparişi onaylanınca, tabela tipi olan her satır için bir **Tabela İşi** açılır.
-- Usta kartta **Başla**, **Durdur** ve **Bitir** düğmelerini kullanır. Gün sonunda **Durdur** denmezse gece de süreye eklenir.
-- Pano: Tabela İşi listesi > Kanban > **Tabela Üretim**. Kart sürüklenerek aşama değişmez.
-- "Sadece Işıklı İşlerde" işaretli aşamalar ışıksız işlere eklenmez.
+1. **Tabela Ayarlari**: kur, dakika ücretleri, kâr oranları, parça boşluğu. Fiyat dosyası buradan yüklenir. Bu depoda fiyat bulunmaz.
+2. Corel'de yazıları eğriye çevirin (Ctrl+Q), birebir ölçüde SVG kaydedin.
+3. Yeni **Tabela Hesabi** açıp SVG'yi ekleyin. Parçalar renge ve katmana göre gruplanır.
+4. **Ürün Ekle** ile bir ürün şablonunu bütün çizime veya tek bir gruba uygulayın. Satır ekleyip silince fiyat anında değişir.
+5. **Teklif Oluştur** taslak teklif açar.
 
-## Maliyet hesabı
+Kendi ürününüz için bir hesabı **Ürün Şablonu** olarak işaretleyin.
 
-- **Tabela Ayarlari**: kur, dakika ücretleri, kâr oranları. Fiyat dosyası buradan yüklenir. Bu depoda fiyat bulunmaz.
-- **Tabela Hesabi**: malzeme, işçilik ve fason girilir. Kaydedince maliyet, satış ve net kalan hesaplanır.
-- Fiyatlar girildiği anda sabitlenir. Kur değişince **Fiyatları Güncelle** düğmesini kullanın.
-- **Reçete (BOM) Oluştur** ERPNext reçetesini, **Teklif Oluştur** taslak teklifi açar.
-- Hesap ve fiyatları yalnızca Tabela Yonetici ve System Manager görür.
+## Miktar kaynakları
 
-## İş kartı, fason ve plan
+| Kaynak | Anlamı |
+|---|---|
+| Yerleşim (tabaka) | Parçalar tabakaya dizilir, giden boy alınır |
+| Harf Çevresi / Dış Çevre | Göbekler dahil / hariç kontur boyu |
+| Harf Alanı, Parça Sayısı | Çizimdeki net alan ve parça sayısı |
+| Kutu Alanı / Çevresi | Grubun dış ölçüsü; SVG yoksa En × Boy |
+| LED Gücü | LED'lerin toplam gücünden trafo sayısı |
+| Elle | Miktarı siz girersiniz |
 
-- **Teklif > Satış Siparişi** yolunda hesap iş kartına kadar taşınır: plan süre, malzeme ve maliyet kartta görünür.
-- **Tabela Istasyon**: kişi, günlük saat ve fason dönüş süresi. Kapasite buradan hesaplanır.
-- **Tabela Tipi** satırlarında aynı **Sıra No** verilen aşamalar aynı anda yürür.
-- Fason aşamalarda **Fasona Gönder** ve **Fasondan Geldi** düğmeleri tarihleri yazar.
-- Plan her gece ve yeni iş açılınca yenilenir. Elle: Tabela İşi listesi > **Yeniden Planla**.
-- Raporlar: **Tabela Istasyon Doluluk**, **Tabela Is Karliligi**, **Tabela Malzeme Ihtiyaci**.
-
-## Bu sürümde olmayanlar
-
-QR kod, ERPNext stok hareketi ve ERPNext İş Emri (Work Order) kaydı. Süre ve maliyet Tabela İşi üzerinde izlenir.
+Yerleşim tahmindir: harf göbekleri boş yer sayılmaz, parçalar 90 derece adımlarla döndürülür.

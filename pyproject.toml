@@ -1,7 +1,7 @@
 [project]
 name = "tabela_app"
 authors = [{ name = "Tabela", email = "info@example.com" }]
-description = "Tabela atölyesi için üretim takibi"
+description = "Tabela işleri için SVG'den malzeme ve fiyat hesabı"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]

@@ -1,0 +1,99 @@
+{
+ "doctype": "DocType",
+ "name": "Tabela Hesap Grup",
+ "module": "Tabela",
+ "engine": "InnoDB",
+ "creation": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "actions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "dahil",
+  "grup",
+  "parca",
+  "en_cm",
+  "boy_cm",
+  "alan_m2",
+  "cevre_m",
+  "dis_cevre_m"
+ ],
+ "fields": [
+  {
+   "fieldname": "dahil",
+   "label": "Hesaba Kat",
+   "fieldtype": "Check",
+   "default": "1",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "grup",
+   "label": "Parça Grubu",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "columns": 3,
+   "read_only": 1
+  },
+  {
+   "fieldname": "parca",
+   "label": "Parça",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "en_cm",
+   "label": "En (cm)",
+   "fieldtype": "Float",
+   "precision": "1",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "boy_cm",
+   "label": "Boy (cm)",
+   "fieldtype": "Float",
+   "precision": "1",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "alan_m2",
+   "label": "Alan (m²)",
+   "fieldtype": "Float",
+   "precision": "3",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cevre_m",
+   "label": "Çevre (m)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "dis_cevre_m",
+   "label": "Dış Çevre (m)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  }
+ ],
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 1
+}

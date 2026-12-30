@@ -1,3 +1,5 @@
+import math
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -63,3 +65,84 @@ class TestTabelaHesabi(FrappeTestCase):
 
 	def test_eksi_deger(self):
 		self.assertRaises(frappe.ValidationError, self.hesap, adet=0)
+
+
+SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="1000mm" height="500mm" viewBox="0 0 1000 500">
+<style>.a{fill:#E31E24}.b{fill:#FFFFFF}</style>
+<rect class="b" width="1000" height="500"/>
+<path class="a" fill-rule="evenodd" d="M50 50h300v400h-300z M100 100h200v300h-200z"/>
+<rect class="a" x="500" y="50" width="300" height="400"/></svg>"""
+
+
+class TestSvgHesabi(FrappeTestCase):
+	def setUp(self):
+		TestTabelaHesabi.setUp(self)
+		self.m = lambda ad, **kw: frappe.db.set_value("Tabela Malzeme", ad, kw) or frappe.clear_document_cache("Tabela Malzeme", ad) or ad
+
+	def cizimli(self, svg=SVG, **kw):
+		from frappe.utils.file_manager import save_file
+		url = save_file(f"t-{frappe.generate_hash(length=6)}.svg", svg.encode(), None, None, is_private=1).file_url
+		return frappe.get_doc({"doctype": "Tabela Hesabi", "baslik": "Svg", "adet": 1, "svg_dosya": url, **kw}).insert()
+
+	def test_gruplar_ve_olcu(self):
+		d = self.cizimli()
+		self.assertEqual((d.en_cm, d.boy_cm, len(d.gruplar)), (100, 50, 2))
+		k = next(g for g in d.gruplar if "E31E24" in g.grup)
+		self.assertEqual((k.parca, round(k.alan_m2, 4), round(k.cevre_m, 3), round(k.dis_cevre_m, 3)), (2, 0.18, 3.8, 2.8))
+
+	def test_satirlar_cizimden(self):
+		pl = self.m(malzeme("S Pleksi", "Alan (m²)", 1000, en=1.35), olcu="Yerleşim (tabaka)", katsayi=1)
+		led = self.m(malzeme("S Led", "Adet", 10), olcu="Harf Alanı (m²)", katsayi=100, led=1, watt=1.2)
+		tr = self.m(malzeme("S Trafo", "Adet", 500), olcu="LED Gücü (W)", katsayi=1.2, watt=20)
+		d = self.cizimli(adet=2)
+		k = next(g.grup for g in d.gruplar if "E31E24" in g.grup)
+		for ad in (pl, led, tr):
+			d.append("malzemeler", {"malzeme": ad, "grup": k})
+		d.append("iscilikler", {"islem": islem("S Cnc", "CNC", 1), "grup": k, "olcu": "Harf Çevresi (m)"})
+		d.save()
+		p, l, t = d.malzemeler
+		# 4 adet 300×400 parça 1350 ene yan yana sığar: en az 300 + 2×10 kenar
+		self.assertTrue(0.32 <= p.uzunluk <= 0.45, p.uzunluk)
+		self.assertAlmostEqual(p.tutar, round(p.uzunluk * 1.35, 3) * 1000, 1)
+		self.assertEqual((l.uzunluk, t.uzunluk), (36, math.ceil(36 * 1.2 * 1.2 / 20)))
+		self.assertAlmostEqual(d.iscilikler[0].tutar, 7.6 * 20, 1)
+		onceki = d.maliyet
+		d.remove(d.malzemeler[2])
+		d.save()
+		self.assertAlmostEqual(d.maliyet, onceki - 1500, 2)
+
+	def test_haric_grup(self):
+		d = self.cizimli()
+		d.append("iscilikler", {"islem": islem("S Cnc", "CNC", 1), "olcu": "Parça Sayısı"})
+		d.save()
+		self.assertEqual(d.iscilikler[0].miktar, 3)
+		next(g for g in d.gruplar if "FFFFFF" in g.grup).dahil = 0
+		d.save()
+		self.assertEqual(d.iscilikler[0].miktar, 2)
+
+	def test_olcek(self):
+		d = self.cizimli(svg_olcek="10")
+		self.assertEqual((d.en_cm, d.boy_cm), (1000, 500))
+
+	def test_yazi_uyarisi(self):
+		d = self.cizimli(SVG.replace("</svg>", "<text>A</text></svg>"))
+		self.assertIn("Ctrl+Q", d.uyarilar)
+
+	def test_onizleme_kaydetmez(self):
+		from tabela_app.tabela.doctype.tabela_hesabi.tabela_hesabi import cizim_resmi, onizle
+		d = self.cizimli()
+		d.append("iscilikler", {"islem": islem("S Cnc", "CNC", 1), "olcu": "Tabela Adedi", "name": "yeni-1"})
+		s = onizle(frappe.as_json(d))
+		self.assertEqual(s["toplam"]["maliyet"], 20)
+		self.assertEqual(frappe.db.get_value("Tabela Hesabi", d.name, "maliyet"), 0)
+		self.assertIn("<svg", cizim_resmi(d.name))
+
+	def test_urun_ekle(self):
+		from tabela_app.tabela.doctype.tabela_hesabi.tabela_hesabi import urun_ekle
+		s = frappe.get_doc({"doctype": "Tabela Hesabi", "baslik": "Ürün", "sablon": 1, "adet": 1,
+			"iscilikler": [{"islem": islem("S Cnc", "CNC", 1), "olcu": "Parça Sayısı", "katsayi": 2}]}).insert()
+		d = self.cizimli()
+		k = next(g.grup for g in d.gruplar if "E31E24" in g.grup)
+		urun_ekle(d.name, s.name, k)
+		d.reload()
+		self.assertEqual((d.iscilikler[0].grup, d.iscilikler[0].miktar, d.maliyet), (k, 4, 80))

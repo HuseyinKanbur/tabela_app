@@ -1,10 +1,71 @@
 const HESAP = "tabela_app.tabela.doctype.tabela_hesabi.tabela_hesabi.";
 
+function grup_secenekleri(frm) {
+	const adlar = (frm.doc.gruplar || []).map((g) => g.grup);
+	["malzemeler", "iscilikler"].forEach((t) => {
+		frm.fields_dict[t].grid.update_docfield_property("grup", "options", adlar);
+	});
+	return adlar;
+}
+
+// Kaydetmeden anında hesap: yalnız hesaplanan hücreler yenilenir, imleç yerinde kalır
+const anlik_hesap = frappe.utils.debounce((frm) => {
+	if (!frm.doc || frm.doc.doctype !== "Tabela Hesabi") return;
+	const sira = (frm._hesap_sira = (frm._hesap_sira || 0) + 1);
+	frappe.call({
+		method: HESAP + "onizle",
+		args: { doc: frm.doc },
+		callback: (r) => {
+			// Geç gelen eski yanıt yeni değerin üzerine yazmasın
+			if (!r.message || sira !== frm._hesap_sira) return;
+			["malzemeler", "iscilikler"].forEach((t) => {
+				const grid = frm.fields_dict[t].grid;
+				(frm.doc[t] || []).forEach((satir) => {
+					const yeni = r.message[t][satir.name];
+					if (!yeni) return;
+					Object.entries(yeni).forEach(([alan, deger]) => {
+						if (satir[alan] === deger) return;
+						satir[alan] = deger;
+						const g = grid.grid_rows_by_docname[satir.name];
+						if (g) g.refresh_field(alan);
+					});
+				});
+			});
+			Object.entries(r.message.toplam).forEach(([alan, deger]) => {
+				frm.doc[alan] = deger;
+				frm.refresh_field(alan);
+			});
+		},
+	});
+}, 500);
+
+function onizleme_goster(frm) {
+	const kutu = $(frm.fields_dict.onizleme.wrapper).empty();
+	if (frm.is_new() || !frm.doc.svg_dosya) return;
+	kutu.text("Yerleşim çiziliyor…");
+	const ad = frm.doc.name;
+	frappe.call({
+		method: HESAP + "cizim_resmi",
+		args: { name: ad },
+		callback: (r) => {
+			if (frm.doc.name === ad) kutu.html(r.message || "");
+		},
+	});
+}
+
 frappe.ui.form.on("Tabela Hesabi", {
 	setup(frm) {
 		frm.set_query("malzeme", "malzemeler", () => ({ filters: { pasif: 0 } }));
 	},
 	refresh(frm) {
+		grup_secenekleri(frm);
+		frm.set_df_property("gruplar", "cannot_add_rows", true);
+		frm.set_df_property("gruplar", "cannot_delete_rows", true);
+		frm.trigger("dugmeler");
+		onizleme_goster(frm);
+	},
+	dugmeler(frm) {
+		frm.clear_custom_buttons();
 		if (frm.is_new()) return;
 		const calistir = (metot, git) => {
 			if (frm.is_dirty()) {
@@ -21,13 +82,75 @@ frappe.ui.form.on("Tabela Hesabi", {
 				},
 			});
 		};
+		frm.add_custom_button("Ürün Ekle", () => { frm.trigger("urun_sec"); }).addClass("btn-primary");
 		if (frm.doc.sablon) {
-			frm.add_custom_button("Bu Şablondan Yeni Hesap", () => { frm.copy_doc(); }).addClass("btn-primary");
+			frm.add_custom_button("Bu Şablondan Yeni Hesap", () => { frm.copy_doc(); });
 		} else {
-			frm.add_custom_button("Reçete (BOM) Oluştur", () => { calistir("recete_yap", "BOM"); });
 			frm.add_custom_button("Teklif Oluştur", () => { calistir("teklif_yap", "Quotation"); });
-			if (!frm.doc.is_karti) frm.add_custom_button("İş Kartı Aç", () => { calistir("is_karti_ac", "Tabela Isi"); });
 		}
 		frm.add_custom_button("Fiyatları Güncelle", () => { calistir("fiyat_guncelle"); });
 	},
+	urun_sec(frm) {
+		const adlar = grup_secenekleri(frm);
+		const d = new frappe.ui.Dialog({
+			title: "Ürün Ekle",
+			fields: [
+				{ fieldname: "sablon", fieldtype: "Link", options: "Tabela Hesabi", label: "Ürün", reqd: 1,
+					get_query: () => ({ filters: { sablon: 1, name: ["!=", frm.doc.name] } }) },
+				{ fieldname: "grup", fieldtype: "Select", label: "Hangi parçalara", options: ["Tümü", ...adlar], default: "Tümü" },
+			],
+			primary_action_label: "Ekle",
+			primary_action(v) {
+				d.hide();
+				const ekle = () => frappe.call({
+					method: HESAP + "urun_ekle",
+					args: { name: frm.doc.name, sablon: v.sablon, grup: v.grup === "Tümü" ? null : v.grup },
+					freeze: true,
+					freeze_message: "Malzeme yerleştiriliyor…",
+					callback: () => frm.reload_doc(),
+				});
+				if (frm.is_dirty()) frm.save().then(ekle);
+				else ekle();
+			},
+		});
+		d.show();
+	},
+	svg_dosya(frm) {
+		if (!frm.doc.svg_dosya) return;
+		if (!frm.doc.baslik) {
+			const ad = decodeURIComponent(frm.doc.svg_dosya.split("/").pop()).replace(/\.svg$/i, "").replace(/_/g, " ");
+			frm.set_value("baslik", ad);
+		}
+		setTimeout(() => frm.save(), 300);
+	},
+	svg_olcek(frm) {
+		if (frm.doc.svg_dosya) frm.save();
+	},
+	...Object.fromEntries(
+		["adet", "adet_basina", "en_cm", "boy_cm", "kar_adet", "kar_musteri", "kar_reklamci", "fiyat_tipi", "vergi_orani"].map((a) => [a, (frm) => anlik_hesap(frm)])
+	),
 });
+
+const hesapla = (frm) => anlik_hesap(frm);
+frappe.ui.form.on("Tabela Hesap Malzeme", {
+	malzeme(frm, cdt, cdn) {
+		if (locals[cdt][cdn].malzeme) anlik_hesap(frm);
+	},
+	uzunluk(frm, cdt, cdn) {
+		locals[cdt][cdn].olcu = "Elle";
+		anlik_hesap(frm);
+	},
+	grup: hesapla, olcu: hesapla, katsayi: hesapla, en: hesapla, fire: hesapla, malzemeler_remove: hesapla,
+});
+frappe.ui.form.on("Tabela Hesap Iscilik", {
+	islem(frm, cdt, cdn) {
+		if (locals[cdt][cdn].islem) anlik_hesap(frm);
+	},
+	miktar(frm, cdt, cdn) {
+		locals[cdt][cdn].olcu = "Elle";
+		anlik_hesap(frm);
+	},
+	grup: hesapla, olcu: hesapla, katsayi: hesapla, dakika: hesapla, kisi: hesapla, iscilikler_remove: hesapla,
+});
+frappe.ui.form.on("Tabela Hesap Fason", { tutar: hesapla, fasonlar_remove: hesapla });
+frappe.ui.form.on("Tabela Hesap Grup", { dahil: hesapla });

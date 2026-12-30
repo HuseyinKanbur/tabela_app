@@ -4,7 +4,7 @@
  "module": "Tabela",
  "engine": "InnoDB",
  "creation": "2026-12-30 00:00:00.000000",
- "modified": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "actions": [],
@@ -20,8 +20,8 @@
   "dakika",
   "birim_ucret",
   "kisi",
-  "istasyon",
-  "asama"
+  "olcu",
+  "katsayi"
  ],
  "fields": [
   {
@@ -75,18 +75,18 @@
    "default": "1"
   },
   {
-   "fieldname": "istasyon",
-   "label": "İstasyon",
-   "fieldtype": "Link",
-   "options": "Tabela Istasyon",
-   "in_list_view": 1
+   "fieldname": "olcu",
+   "label": "Miktar Kaynağı",
+   "fieldtype": "Select",
+   "options": "Elle\nHarf Çevresi (m)\nDış Çevre (m)\nHarf Alanı (m²)\nParça Sayısı\nKutu Alanı (m²)\nKutu Çevresi (m)\nTabela Adedi",
+   "default": "Elle"
   },
   {
-   "fieldname": "asama",
-   "label": "Üretim Aşaması",
-   "fieldtype": "Select",
-   "options": "\nKesim\nBüküm\nKaynak\nPolisaj\nBoya\nBaskı ve Folyo\nLED Montaj\nBirleştirme\nElektrik Test\nPaketleme",
-   "description": "Bu işin süresi iş kartında hangi aşamaya yazılsın"
+   "fieldname": "katsayi",
+   "label": "Katsayı",
+   "fieldtype": "Float",
+   "precision": "3",
+   "default": "1"
   }
  ],
  "permissions": [

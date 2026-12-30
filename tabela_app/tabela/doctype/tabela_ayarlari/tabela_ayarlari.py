@@ -6,7 +6,9 @@ from frappe.utils import flt
 
 
 class TabelaAyarlari(Document):
-	pass
+	def validate(self):
+		if flt(self.parca_boslugu) < 0 or flt(self.kenar_payi) < 0:
+			frappe.throw("Boşluk ve kenar payı eksi olamaz.")
 
 
 def kur(para_birimi, ayar):
@@ -39,15 +41,9 @@ def fiyat_yukle():
 	ayar.update(_sec(veri.get("ayarlar", {}), "Tabela Ayarlari", haric=("fiyat_dosyasi",)))
 	ayar.save()
 	sayi = {}
-	for s in veri.get("islemler", []):
-		if s.get("istasyon") and not frappe.db.exists("Tabela Istasyon", s["istasyon"]):
-			frappe.get_doc({"doctype": "Tabela Istasyon", "istasyon_adi": s["istasyon"]}).insert()
-	for t in veri.get("tipler", []):
-		if not frappe.db.exists("Tabela Tipi", t["tip_adi"]):
-			frappe.get_doc({**t, "doctype": "Tabela Tipi"}).insert()
 	for anahtar, dt, ad in (("malzemeler", "Tabela Malzeme", "malzeme_adi"), ("islemler", "Tabela Islem", "islem_adi")):
 		for satir in veri.get(anahtar, []):
-			degerler = _sec(satir, dt, haric=("urun",))
+			degerler = _sec(satir, dt)
 			doc = frappe.get_doc(dt, satir[ad]) if frappe.db.exists(dt, satir[ad]) else frappe.new_doc(dt)
 			doc.update(degerler)
 			doc.save()
@@ -56,8 +52,6 @@ def fiyat_yukle():
 	for s in veri.get("sablonlar", []):
 		if frappe.db.exists("Tabela Hesabi", {"baslik": s["baslik"], "sablon": 1}):
 			continue
-		if s.get("tabela_tipi") and not frappe.db.exists("Tabela Tipi", s["tabela_tipi"]):
-			s["tabela_tipi"] = None
 		frappe.get_doc({**s, "doctype": "Tabela Hesabi", "sablon": 1}).insert()
 		yeni += 1
 	return f"{sayi['malzemeler']} malzeme, {sayi['islemler']} işlem ve {yeni} yeni şablon yüklendi."
