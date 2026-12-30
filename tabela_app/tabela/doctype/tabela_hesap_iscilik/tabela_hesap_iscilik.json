@@ -1,0 +1,86 @@
+{
+ "doctype": "DocType",
+ "name": "Tabela Hesap Iscilik",
+ "module": "Tabela",
+ "engine": "InnoDB",
+ "creation": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "actions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "islem",
+  "miktar",
+  "dakika",
+  "kisi",
+  "ucret",
+  "tutar",
+  "ucret_tipi"
+ ],
+ "fields": [
+  {
+   "fieldname": "islem",
+   "label": "İşlem",
+   "fieldtype": "Link",
+   "options": "Tabela Islem",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "miktar",
+   "label": "Miktar",
+   "fieldtype": "Float",
+   "precision": "3",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "dakika",
+   "label": "Dakika",
+   "fieldtype": "Float",
+   "precision": "2",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Birim başına"
+  },
+  {
+   "fieldname": "kisi",
+   "label": "Kişi",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "ucret",
+   "label": "Ücret (TL)",
+   "fieldtype": "Float",
+   "precision": "4",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tutar",
+   "label": "Tutar (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ucret_tipi",
+   "label": "Ücret Tipi",
+   "fieldtype": "Data",
+   "read_only": 1
+  }
+ ],
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 1
+}

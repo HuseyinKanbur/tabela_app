@@ -1,0 +1,95 @@
+{
+ "doctype": "DocType",
+ "name": "Tabela Hesap Malzeme",
+ "module": "Tabela",
+ "engine": "InnoDB",
+ "creation": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "actions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "malzeme",
+  "uzunluk",
+  "en",
+  "fire",
+  "miktar",
+  "birim_fiyat",
+  "tutar",
+  "hesap_tipi"
+ ],
+ "fields": [
+  {
+   "fieldname": "malzeme",
+   "label": "Malzeme",
+   "fieldtype": "Link",
+   "options": "Tabela Malzeme",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "uzunluk",
+   "label": "Boy (m) / Adet",
+   "fieldtype": "Float",
+   "precision": "3",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "en",
+   "label": "Tabaka Eni (m)",
+   "fieldtype": "Float",
+   "precision": "3",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "fire",
+   "label": "Fire %",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "miktar",
+   "label": "Miktar",
+   "fieldtype": "Float",
+   "precision": "3",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "birim_fiyat",
+   "label": "Birim Fiyat (TL)",
+   "fieldtype": "Float",
+   "precision": "4",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tutar",
+   "label": "Tutar (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "hesap_tipi",
+   "label": "Hesap Tipi",
+   "fieldtype": "Data",
+   "read_only": 1
+  }
+ ],
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 1
+}

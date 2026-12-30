@@ -1,0 +1,114 @@
+{
+ "doctype": "DocType",
+ "name": "Tabela Islem",
+ "module": "Tabela",
+ "engine": "InnoDB",
+ "creation": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "actions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "islem_adi",
+  "ucret_tipi",
+  "birim",
+  "cb1",
+  "dakika",
+  "birim_ucret",
+  "kisi",
+  "istasyon"
+ ],
+ "fields": [
+  {
+   "fieldname": "islem_adi",
+   "label": "İşlem Adı",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "ucret_tipi",
+   "label": "Ücret Tipi",
+   "fieldtype": "Select",
+   "options": "CNC\nEl İşçiliği\nBirim Ücret",
+   "default": "El İşçiliği",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "CNC ve El İşçiliği dakika ücreti Tabela Ayarları'ndan gelir"
+  },
+  {
+   "fieldname": "birim",
+   "label": "Birim",
+   "fieldtype": "Select",
+   "options": "Metre\nAdet\nSaat\nm²",
+   "default": "Metre",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dakika",
+   "label": "Birim Başına Dakika",
+   "fieldtype": "Float",
+   "precision": "2",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.ucret_tipi!='Birim Ücret'"
+  },
+  {
+   "fieldname": "birim_ucret",
+   "label": "Birim Ücret (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "depends_on": "eval:doc.ucret_tipi=='Birim Ücret'"
+  },
+  {
+   "fieldname": "kisi",
+   "label": "Kişi",
+   "fieldtype": "Int",
+   "default": "1"
+  },
+  {
+   "fieldname": "istasyon",
+   "label": "İstasyon",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "description": "Örn: CNC Router, Pleksi Lazer, UV Baskı"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "share": 1,
+   "email": 1
+  },
+  {
+   "role": "Tabela Yonetici",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "share": 1,
+   "email": 1
+  }
+ ],
+ "autoname": "field:islem_adi",
+ "naming_rule": "By fieldname",
+ "allow_rename": 1,
+ "track_changes": 1
+}

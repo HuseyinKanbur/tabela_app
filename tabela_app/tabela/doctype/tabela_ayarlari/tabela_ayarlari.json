@@ -1,0 +1,126 @@
+{
+ "doctype": "DocType",
+ "name": "Tabela Ayarlari",
+ "module": "Tabela",
+ "engine": "InnoDB",
+ "creation": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "actions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "sb1",
+  "dolar_kuru",
+  "euro_kuru",
+  "cb1",
+  "cnc_dakika",
+  "el_dakika",
+  "sb2",
+  "kar_adet",
+  "kar_musteri",
+  "cb2",
+  "kar_reklamci",
+  "vergi_orani",
+  "sb3",
+  "fiyat_dosyasi"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Kur ve İşçilik"
+  },
+  {
+   "fieldname": "dolar_kuru",
+   "label": "Dolar Kuru (TL)",
+   "fieldtype": "Float",
+   "precision": "4"
+  },
+  {
+   "fieldname": "euro_kuru",
+   "label": "Euro Kuru (TL)",
+   "fieldtype": "Float",
+   "precision": "4"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cnc_dakika",
+   "label": "CNC Dakika Ücreti (TL)",
+   "fieldtype": "Float",
+   "precision": "2"
+  },
+  {
+   "fieldname": "el_dakika",
+   "label": "El İşçiliği Dakika Ücreti (TL)",
+   "fieldtype": "Float",
+   "precision": "2"
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "Varsayılan Oranlar (%)"
+  },
+  {
+   "fieldname": "kar_adet",
+   "label": "Kâr: Adet",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "kar_musteri",
+   "label": "Kâr: Müşteri m²",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "kar_reklamci",
+   "label": "Kâr: Reklamcı m²",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "vergi_orani",
+   "label": "Kâr Üzerinden Vergi",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "sb3",
+   "fieldtype": "Section Break",
+   "label": "Fiyat Dosyası"
+  },
+  {
+   "fieldname": "fiyat_dosyasi",
+   "label": "Fiyat Dosyası (.json)",
+   "fieldtype": "Attach",
+   "description": "Dosyayı gizli (private) olarak ekleyin, kaydedin, sonra Fiyatları Yükle düğmesine basın"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Tabela Yonetici",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "issingle": 1,
+ "track_changes": 1
+}

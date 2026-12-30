@@ -1,0 +1,420 @@
+{
+ "doctype": "DocType",
+ "name": "Tabela Hesabi",
+ "module": "Tabela",
+ "engine": "InnoDB",
+ "creation": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "actions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "naming_series",
+  "baslik",
+  "tabela_tipi",
+  "musteri",
+  "urun",
+  "cb1",
+  "en_cm",
+  "boy_cm",
+  "adet",
+  "adet_basina",
+  "toplam_m2",
+  "sablon",
+  "sb1",
+  "malzemeler",
+  "sb2",
+  "iscilikler",
+  "sb3",
+  "fasonlar",
+  "sb4",
+  "malzeme_toplam",
+  "iscilik_toplam",
+  "fason_toplam",
+  "cb4",
+  "maliyet",
+  "adet_maliyet",
+  "m2_maliyet",
+  "sb5",
+  "kar_adet",
+  "satis_adet",
+  "cb5",
+  "kar_musteri",
+  "satis_musteri",
+  "cb6",
+  "kar_reklamci",
+  "satis_reklamci",
+  "sb6",
+  "fiyat_tipi",
+  "satis",
+  "cb7",
+  "kar",
+  "vergi_orani",
+  "vergi",
+  "cb8",
+  "net_kalan",
+  "net_oran",
+  "sb7",
+  "recete",
+  "cb9",
+  "teklif",
+  "sb8",
+  "notlar"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "label": "Seri",
+   "fieldtype": "Select",
+   "options": "TH-.YYYY.-.#####",
+   "default": "TH-.YYYY.-.#####",
+   "reqd": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "baslik",
+   "label": "Hesap Adı",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "tabela_tipi",
+   "label": "Tabela Tipi",
+   "fieldtype": "Link",
+   "options": "Tabela Tipi",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "musteri",
+   "label": "Müşteri",
+   "fieldtype": "Link",
+   "options": "Customer",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "urun",
+   "label": "Tabela Ürünü",
+   "fieldtype": "Link",
+   "options": "Item",
+   "description": "Reçete ve teklif için gerekli"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "en_cm",
+   "label": "En (cm)",
+   "fieldtype": "Float",
+   "precision": "1"
+  },
+  {
+   "fieldname": "boy_cm",
+   "label": "Boy (cm)",
+   "fieldtype": "Float",
+   "precision": "1"
+  },
+  {
+   "fieldname": "adet",
+   "label": "Adet",
+   "fieldtype": "Int",
+   "default": "1",
+   "reqd": 1
+  },
+  {
+   "fieldname": "adet_basina",
+   "label": "Miktarlar 1 adet için",
+   "fieldtype": "Check",
+   "default": "0",
+   "description": "İşaretliyse malzeme ve işçilik adetle çarpılır. İşaretli değilse miktarlar işin tamamıdır. Fason her zaman işin tamamıdır."
+  },
+  {
+   "fieldname": "toplam_m2",
+   "label": "Toplam m²",
+   "fieldtype": "Float",
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sablon",
+   "label": "Şablon",
+   "fieldtype": "Check",
+   "default": "0",
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Malzeme"
+  },
+  {
+   "fieldname": "malzemeler",
+   "label": "Malzemeler",
+   "fieldtype": "Table",
+   "options": "Tabela Hesap Malzeme"
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "İşçilik"
+  },
+  {
+   "fieldname": "iscilikler",
+   "label": "İşçilikler",
+   "fieldtype": "Table",
+   "options": "Tabela Hesap Iscilik"
+  },
+  {
+   "fieldname": "sb3",
+   "fieldtype": "Section Break",
+   "label": "Fason"
+  },
+  {
+   "fieldname": "fasonlar",
+   "label": "Fason İşler",
+   "fieldtype": "Table",
+   "options": "Tabela Hesap Fason"
+  },
+  {
+   "fieldname": "sb4",
+   "fieldtype": "Section Break",
+   "label": "Maliyet"
+  },
+  {
+   "fieldname": "malzeme_toplam",
+   "label": "Malzeme (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "iscilik_toplam",
+   "label": "İşçilik (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fason_toplam",
+   "label": "Fason (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "maliyet",
+   "label": "Toplam Maliyet (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "bold": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "adet_maliyet",
+   "label": "Adet Maliyeti (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "m2_maliyet",
+   "label": "m² Maliyeti (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb5",
+   "fieldtype": "Section Break",
+   "label": "Satış Fiyatları (KDV hariç)"
+  },
+  {
+   "fieldname": "kar_adet",
+   "label": "Kâr %: Adet",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "satis_adet",
+   "label": "Adet Satış (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "kar_musteri",
+   "label": "Kâr %: Müşteri m²",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "satis_musteri",
+   "label": "Müşteri m² Satış (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "kar_reklamci",
+   "label": "Kâr %: Reklamcı m²",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "satis_reklamci",
+   "label": "Reklamcı m² Satış (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb6",
+   "fieldtype": "Section Break",
+   "label": "Bu İşin Sonucu"
+  },
+  {
+   "fieldname": "fiyat_tipi",
+   "label": "Kullanılacak Fiyat",
+   "fieldtype": "Select",
+   "options": "Adet\nMüşteri m²\nReklamcı m²",
+   "default": "Adet",
+   "reqd": 1
+  },
+  {
+   "fieldname": "satis",
+   "label": "Satış Toplamı (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "bold": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "kar",
+   "label": "Kâr (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vergi_orani",
+   "label": "Kâr Üzerinden Vergi %",
+   "fieldtype": "Percent"
+  },
+  {
+   "fieldname": "vergi",
+   "label": "Vergi (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "net_kalan",
+   "label": "Net Kalan (TL)",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "net_oran",
+   "label": "Net Kalan / Satış",
+   "fieldtype": "Percent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb7",
+   "fieldtype": "Section Break",
+   "label": "Bağlantılar"
+  },
+  {
+   "fieldname": "recete",
+   "label": "Reçete (BOM)",
+   "fieldtype": "Link",
+   "options": "BOM",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cb9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "teklif",
+   "label": "Teklif",
+   "fieldtype": "Link",
+   "options": "Quotation",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb8",
+   "fieldtype": "Section Break",
+   "label": "Not"
+  },
+  {
+   "fieldname": "notlar",
+   "label": "Notlar",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "share": 1,
+   "email": 1
+  },
+  {
+   "role": "Tabela Yonetici",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "share": 1,
+   "email": 1
+  }
+ ],
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "title_field": "baslik",
+ "show_title_field_in_link": 1,
+ "track_changes": 1,
+ "search_fields": "baslik,musteri"
+}

@@ -1,4 +1,4 @@
-# Tabela: ERPNext 15 ve 16 için üretim takibi
+# Tabela: ERPNext 15 ve 16 için üretim takibi ve maliyet hesabı
 
 ## Kurulum
 
@@ -13,6 +13,17 @@ bench restart
 
 Uygulama özel kod içerdiği için sunucuda bench erişimi gerekir.
 
+## Güncelleme
+
+```bash
+cd ~/frappe-bench
+bench --site <site-adi> backup --with-files
+git -C apps/tabela_app pull
+bench build --app tabela_app
+bench --site <site-adi> migrate
+bench restart
+```
+
 ## İlk ayar
 
 1. Ustalara **Tabela Usta**, atölye sorumlusuna **Tabela Yonetici** rolünü verin.
@@ -25,6 +36,14 @@ Uygulama özel kod içerdiği için sunucuda bench erişimi gerekir.
 - Usta kartta **Başla**, **Durdur** ve **Bitir** düğmelerini kullanır. Gün sonunda **Durdur** denmezse gece de süreye eklenir.
 - Pano: Tabela İşi listesi > Kanban > **Tabela Üretim**. Kart sürüklenerek aşama değişmez.
 - "Sadece Işıklı İşlerde" işaretli aşamalar ışıksız işlere eklenmez.
+
+## Maliyet hesabı
+
+- **Tabela Ayarlari**: kur, dakika ücretleri, kâr oranları. Fiyat dosyası buradan yüklenir. Bu depoda fiyat bulunmaz.
+- **Tabela Hesabi**: malzeme, işçilik ve fason girilir. Kaydedince maliyet, satış ve net kalan hesaplanır.
+- Fiyatlar girildiği anda sabitlenir. Kur değişince **Fiyatları Güncelle** düğmesini kullanın.
+- **Reçete (BOM) Oluştur** ERPNext reçetesini, **Teklif Oluştur** taslak teklifi açar.
+- Hesap ve fiyatları yalnızca Tabela Yonetici ve System Manager görür.
 
 ## Bu sürümde olmayanlar
 
