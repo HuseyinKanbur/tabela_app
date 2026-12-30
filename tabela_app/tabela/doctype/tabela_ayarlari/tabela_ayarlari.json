@@ -4,7 +4,7 @@
  "module": "Tabela",
  "engine": "InnoDB",
  "creation": "2026-12-30 00:00:00.000000",
- "modified": "2026-12-30 12:00:00.000000",
+ "modified": "2026-12-30 16:30:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "actions": [],
@@ -29,6 +29,7 @@
   "parca_boslugu",
   "cb_yer",
   "kenar_payi",
+  "varsayilan_urun",
   "sb3",
   "fiyat_dosyasi"
  ],
@@ -117,6 +118,13 @@
    "fieldtype": "Float",
    "precision": "1",
    "default": "10"
+  },
+  {
+   "fieldname": "varsayilan_urun",
+   "label": "Varsayılan Ürün",
+   "fieldtype": "Link",
+   "options": "Tabela Hesabi",
+   "description": "SVG yüklenince malzeme ve işçilikleri kendiliğinden eklenir"
   },
   {
    "fieldname": "sb3",

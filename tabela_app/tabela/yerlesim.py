@@ -7,7 +7,7 @@ import math
 import statistics
 import time
 
-EN_COK_PARCA = 150
+EN_COK_PARCA = 300
 SURE_SINIRI = 12  # saniye, malzeme başına
 
 
@@ -27,9 +27,10 @@ def yerlestir(parcalar, en, boy=0, bosluk=8, kenar=10, adet=1, tam_tabaka=False)
 	hazir, bolunen = [], 0
 	onbellek = {}
 	for no, p in enumerate(parcalar):
-		iz = tuple((round(x - p["kutu"][0], 1), round(y - p["kutu"][1], 1)) for x, y in p["dis"])
+		dislar = [p["dis"], *p.get("ekler", ())]
+		iz = tuple(tuple((round(x - p["kutu"][0], 1), round(y - p["kutu"][1], 1)) for x, y in d) for d in dislar)
 		if iz not in onbellek:
-			onbellek[iz] = _maskeler(p["dis"], hucre, w, h, pay)
+			onbellek[iz] = _maskeler(dislar, hucre, w, h, pay)
 		secenek, ekler = onbellek[iz]
 		if ekler:
 			bolunen += 1
@@ -68,26 +69,31 @@ def yerlestir(parcalar, en, boy=0, bosluk=8, kenar=10, adet=1, tam_tabaka=False)
 		uzunluk = math.ceil(uzunluk / boy - 1e-6) * boy
 	parca_alani = sum(p["brut"] for p in parcalar) * adet
 	return {"uzunluk": uzunluk, "levhalar": boylar, "yerler": yerler, "hucre": hucre, "kenar": kenar, "en": en, "doluluk": min(parca_alani / (uzunluk * en), 1),
-		"bolunen": bolunen, "kismi": kat < adet, "tabaka": math.ceil(len(boylar) * carpan - 1e-6)}
+		"bolunen": bolunen, "kismi": kat < adet, "tabaka_boyu": boy, "tabaka": math.ceil(len(boylar) * carpan - 1e-6)}
 
 
-def dondur(p, aci):
-	if aci == 90:
-		q = [(-y, x) for x, y in p]
-	elif aci == 180:
-		q = [(-x, -y) for x, y in p]
-	elif aci == 270:
-		q = [(y, -x) for x, y in p]
-	else:
-		q = p
-	x0, y0 = min(x for x, _ in q), min(y for _, y in q)
+def dondur(p, aci, esas=None):
+	"""Döndürüp sol üste yaslar. esas: göbekler dış kontura göre yaslansın diye."""
+	q = _cevir(p, aci)
+	e = _cevir(esas, aci) if esas else q
+	x0, y0 = min(x for x, _ in e), min(y for _, y in e)
 	return [(x - x0, y - y0) for x, y in q]
 
 
-def _maskeler(dis, c, w, h, pay):
+def _cevir(p, aci):
+	if aci == 90:
+		return [(-y, x) for x, y in p]
+	if aci == 180:
+		return [(-x, -y) for x, y in p]
+	if aci == 270:
+		return [(y, -x) for x, y in p]
+	return p
+
+
+def _maskeler(dislar, c, w, h, pay):
 	secenek, gorulen = [], set()
 	for aci in (0, 90, 180, 270):
-		satir, en = _tara(dondur(dis, aci), c)
+		satir, en = _birlesik_tara(dislar, aci, c)
 		if tuple(satir) in gorulen:
 			continue
 		gorulen.add(tuple(satir))
@@ -114,6 +120,18 @@ def _dilimle(s, w, h):
 				dilim = [r >> kay for r in dilim]
 				ekler.append({**_maske(dilim, max(r.bit_length() for r in dilim), s["aci"]), "ek": True})
 	return ekler
+
+
+def _birlesik_tara(dislar, aci, c):
+	tum = [n for d in dislar for n in d]
+	satir, en = [], 0
+	for d in dislar:
+		s, e = _tara(dondur(d, aci, tum), c)
+		en = max(en, e)
+		satir += [0] * (len(s) - len(satir))
+		for i, r in enumerate(s):
+			satir[i] |= r
+	return satir, en
 
 
 def _tara(p, c):

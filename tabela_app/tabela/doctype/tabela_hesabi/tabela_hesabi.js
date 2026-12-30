@@ -35,6 +35,7 @@ const anlik_hesap = frappe.utils.debounce((frm) => {
 				frm.doc[alan] = deger;
 				frm.refresh_field(alan);
 			});
+			onizleme_goster(frm);
 		},
 	});
 }, 500);
@@ -61,15 +62,18 @@ function svg_goster(frm) {
 }
 
 function onizleme_goster(frm) {
-	const kutu = $(frm.fields_dict.onizleme.wrapper).empty();
-	if (frm.is_new() || !frm.doc.svg_dosya) return;
-	kutu.text("Yerleşim çiziliyor…");
-	const ad = frm.doc.name;
+	const kutu = $(frm.fields_dict.onizleme.wrapper);
+	if (!frm.doc.svg_dosya) {
+		kutu.empty();
+		return;
+	}
+	const sira = (frm._resim_sira = (frm._resim_sira || 0) + 1);
+	if (!kutu.children().length) kutu.text("Tabakalara diziliyor…");
 	frappe.call({
 		method: HESAP + "cizim_resmi",
-		args: { name: ad },
+		args: { doc: frm.doc },
 		callback: (r) => {
-			if (frm.doc.name === ad) kutu.html(r.message || "");
+			if (sira === frm._resim_sira) kutu.html(r.message || "");
 		},
 	});
 }
@@ -79,6 +83,9 @@ frappe.ui.form.on("Tabela Hesabi", {
 		frm.set_query("malzeme", "malzemeler", () => ({ filters: { pasif: 0 } }));
 	},
 	refresh(frm) {
+		// Başka hesaba geçilince eski resim kalmasın
+		if (frm._resim_hesabi !== frm.doc.name) $(frm.fields_dict.onizleme.wrapper).empty();
+		frm._resim_hesabi = frm.doc.name;
 		grup_secenekleri(frm);
 		frm.set_df_property("gruplar", "cannot_add_rows", true);
 		frm.set_df_property("gruplar", "cannot_delete_rows", true);
@@ -114,19 +121,22 @@ frappe.ui.form.on("Tabela Hesabi", {
 	},
 	urun_sec(frm) {
 		const adlar = grup_secenekleri(frm);
+		const satirlar = [...(frm.doc.malzemeler || []), ...(frm.doc.iscilikler || [])];
 		const d = new frappe.ui.Dialog({
 			title: "Ürün Ekle",
 			fields: [
 				{ fieldname: "sablon", fieldtype: "Link", options: "Tabela Hesabi", label: "Ürün", reqd: 1,
 					get_query: () => ({ filters: { sablon: 1, name: ["!=", frm.doc.name] } }) },
 				{ fieldname: "grup", fieldtype: "Select", label: "Hangi parçalara", options: ["Tümü", ...adlar], default: "Tümü" },
+				{ fieldname: "yerine", fieldtype: "Check", label: "Mevcut malzeme ve işçiliklerin yerine koy", default: satirlar.length && satirlar.every((s) => !s.grup) ? 1 : 0,
+					description: "İşaretli değilse yeni kalemler var olanlara eklenir" },
 			],
 			primary_action_label: "Ekle",
 			primary_action(v) {
 				d.hide();
 				const ekle = () => frappe.call({
 					method: HESAP + "urun_ekle",
-					args: { name: frm.doc.name, sablon: v.sablon, grup: v.grup === "Tümü" ? null : v.grup },
+					args: { name: frm.doc.name, sablon: v.sablon, grup: v.grup === "Tümü" ? null : v.grup, yerine: v.yerine },
 					freeze: true,
 					freeze_message: "Malzeme yerleştiriliyor…",
 					callback: () => frm.reload_doc(),

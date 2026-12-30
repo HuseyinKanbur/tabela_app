@@ -31,6 +31,10 @@ bench restart
 4. **Ürün Ekle** ile bir ürün şablonunu bütün çizime veya tek bir gruba uygulayın. Satır ekleyip silince fiyat anında değişir.
 5. **Teklif Oluştur** taslak teklif açar.
 
+**Tabela Ayarlari > Varsayılan Ürün** seçiliyse SVG yüklenince malzeme ve işçilikler kendiliğinden gelir.
+
+Tabaka boyu **Tabela Malzeme** kaydındadır. Boş bırakılırsa malzeme rulo gibi hesaplanır.
+
 Kendi ürününüz için bir hesabı **Ürün Şablonu** olarak işaretleyin.
 
 ## Miktar kaynakları

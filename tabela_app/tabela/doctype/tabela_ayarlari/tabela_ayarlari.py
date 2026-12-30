@@ -9,6 +9,8 @@ class TabelaAyarlari(Document):
 	def validate(self):
 		if flt(self.parca_boslugu) < 0 or flt(self.kenar_payi) < 0:
 			frappe.throw("Boşluk ve kenar payı eksi olamaz.")
+		if self.varsayilan_urun and not frappe.db.get_value("Tabela Hesabi", self.varsayilan_urun, "sablon"):
+			frappe.throw("Varsayılan ürün, “Ürün Şablonu” işaretli bir hesap olmalı.")
 
 
 def kur(para_birimi, ayar):
@@ -38,7 +40,7 @@ def fiyat_yukle():
 	if not isinstance(veri, dict) or veri.get("tur") != "tabela_fiyat":
 		frappe.throw("Bu dosya bir tabela fiyat dosyası değil.")
 
-	ayar.update(_sec(veri.get("ayarlar", {}), "Tabela Ayarlari", haric=("fiyat_dosyasi",)))
+	ayar.update(_sec(veri.get("ayarlar", {}), "Tabela Ayarlari", haric=("fiyat_dosyasi", "varsayilan_urun")))
 	ayar.save()
 	sayi = {}
 	for anahtar, dt, ad in (("malzemeler", "Tabela Malzeme", "malzeme_adi"), ("islemler", "Tabela Islem", "islem_adi")):
@@ -54,6 +56,10 @@ def fiyat_yukle():
 			continue
 		frappe.get_doc({**s, "doctype": "Tabela Hesabi", "sablon": 1}).insert()
 		yeni += 1
+	urun = veri.get("varsayilan_urun") and frappe.db.get_value("Tabela Hesabi", {"baslik": veri["varsayilan_urun"], "sablon": 1})
+	if urun and not ayar.varsayilan_urun:
+		ayar.varsayilan_urun = urun
+		ayar.save()
 	return f"{sayi['malzemeler']} malzeme, {sayi['islemler']} işlem ve {yeni} yeni şablon yüklendi."
 
 

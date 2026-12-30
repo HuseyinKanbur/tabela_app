@@ -19,7 +19,7 @@ def islem(ad, tip, dakika=0, ucret=0, kisi=1):
 class TestTabelaHesabi(FrappeTestCase):
 	def setUp(self):
 		a = frappe.get_doc("Tabela Ayarlari")
-		a.update({"dolar_kuru": 40, "euro_kuru": 50, "cnc_dakika": 20, "el_dakika": 10, "kar_adet": 80, "kar_musteri": 50, "kar_reklamci": 30, "vergi_orani": 25})
+		a.update({"dolar_kuru": 40, "euro_kuru": 50, "cnc_dakika": 20, "el_dakika": 10, "kar_adet": 80, "kar_musteri": 50, "kar_reklamci": 30, "vergi_orani": 25, "varsayilan_urun": None})
 		a.save()
 
 	def hesap(self, **kw):
@@ -135,7 +135,7 @@ class TestSvgHesabi(FrappeTestCase):
 		s = onizle(frappe.as_json(d))
 		self.assertEqual(s["toplam"]["maliyet"], 20)
 		self.assertEqual(frappe.db.get_value("Tabela Hesabi", d.name, "maliyet"), 0)
-		self.assertIn("<svg", cizim_resmi(d.name))
+		self.assertIn("<svg", cizim_resmi(frappe.as_json(d)))
 
 	def test_urun_ekle(self):
 		from tabela_app.tabela.doctype.tabela_hesabi.tabela_hesabi import urun_ekle
@@ -146,3 +146,40 @@ class TestSvgHesabi(FrappeTestCase):
 		urun_ekle(d.name, s.name, k)
 		d.reload()
 		self.assertEqual((d.iscilikler[0].grup, d.iscilikler[0].miktar, d.maliyet), (k, 4, 80))
+		urun_ekle(d.name, s.name)
+		d.reload()
+		self.assertEqual((len(d.iscilikler), d.maliyet), (2, 200))
+		urun_ekle(d.name, s.name, yerine=1)
+		d.reload()
+		self.assertEqual((len(d.iscilikler), d.maliyet), (1, 120))
+
+	def test_varsayilan_urun_kendiliginden_gelir(self):
+		s = frappe.get_doc({"doctype": "Tabela Hesabi", "baslik": "Ürün", "sablon": 1, "adet": 1,
+			"iscilikler": [{"islem": islem("S Cnc", "CNC", 1), "olcu": "Parça Sayısı"}]}).insert()
+		a = frappe.get_doc("Tabela Ayarlari")
+		a.varsayilan_urun = s.name
+		a.save()
+		d = self.cizimli()
+		self.assertEqual((len(d.iscilikler), d.maliyet), (1, 60))
+		d.save()
+		self.assertEqual(len(d.iscilikler), 1)
+
+	def test_tabakaya_bolunur(self):
+		from tabela_app.tabela.doctype.tabela_hesabi.tabela_hesabi import cizim_resmi
+		pl = self.m(malzeme("S Kisa", "Alan (m²)", 1000, en=0.6), olcu="Yerleşim (tabaka)", katsayi=1, tabaka_boyu=0.5)
+		d = self.cizimli()
+		k = next(g.grup for g in d.gruplar if "E31E24" in g.grup)
+		d.append("malzemeler", {"malzeme": pl, "grup": k})
+		d.save()
+		# 300×400 iki parça 580×480 kullanılabilir alana birlikte sığmaz
+		self.assertTrue(0.6 < d.malzemeler[0].uzunluk <= 1, d.malzemeler[0].uzunluk)
+		self.assertIn("Tabaka 2: 60 × 50 cm", cizim_resmi(frappe.as_json(d)))
+
+	def test_ust_uste_binen_ek(self):
+		# Ç kuyruğu gibi: gövdeye 50 mm giren çubuk göbek değil, aynı parçadır
+		d = self.cizimli(SVG.replace('<rect class="a" x="500" y="50" width="300" height="400"/>',
+			'<path class="a" d="M500 50h300v300h-300z M600 300h100v150h-100z"/>'))
+		k = next(g for g in d.gruplar if "E31E24" in g.grup)
+		self.assertEqual(k.parca, 2)
+		self.assertAlmostEqual(k.alan_m2, 0.06 + 0.09 + 0.01, 3)
+		self.assertAlmostEqual(k.dis_cevre_m, 1.4 + 1.2 + 0.2, 2)

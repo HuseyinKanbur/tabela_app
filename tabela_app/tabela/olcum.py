@@ -11,6 +11,7 @@ from tabela_app.tabela import svg_oku, yerlesim
 ALAN_TIPI = "Alan (m²)"
 ELLE, YERLESIM, LED = "Elle", "Yerleşim (tabaka)", "LED Gücü (W)"
 SURE = 7 * 24 * 3600
+EN_COK_RESIM = 12  # malzeme başına çizilen tabaka
 SVG_SINIRI = 10 * 1024 * 1024
 
 
@@ -30,7 +31,7 @@ def cizim(url, olcek):
 	icerik = _dosya(url)
 	if len(icerik) > SVG_SINIRI:
 		frappe.throw("SVG dosyası 10 MB'tan büyük. İçindeki resimleri silip yeniden kaydedin.")
-	iz = hashlib.sha256(icerik + f"|{flt(olcek)}|1".encode()).hexdigest()
+	iz = hashlib.sha256(icerik + f"|{flt(olcek)}|2".encode()).hexdigest()
 	onbellek = frappe.cache()
 	c = onbellek.get_value(f"tabela_svg:{iz}")
 	if not c:
@@ -121,7 +122,7 @@ class Olcum:
 			adet=self.adet, tam_tabaka=bool(m.tam_tabaka))
 		if ozellik["en"] <= 2 * ozellik["kenar"]:
 			frappe.throw(f"{malzeme}: tabaka eni kenar payından küçük.")
-		iz = hashlib.sha256(json.dumps([self.cizim["iz"], sorted({p["grup"] for p in ps}), ozellik, 1], sort_keys=True).encode()).hexdigest()
+		iz = hashlib.sha256(json.dumps([self.cizim["iz"], sorted({p["grup"] for p in ps}), ozellik, 3], sort_keys=True).encode()).hexdigest()
 		onbellek = frappe.cache()
 		y = onbellek.get_value(f"tabela_yer:{iz}")
 		if not y:
@@ -209,9 +210,11 @@ def resim(hesap):
 	c = o.cizim
 	k = min(900 / c["en"], 420 / c["boy"])
 	dahil = {g.grup for g in hesap.gruplar if g.dahil}
-	yollar = "".join(
-		f'<path fill="{p["renk"] if p["renk"].startswith("#") else "#999999"}" fill-rule="evenodd" stroke="#888" stroke-width=".5"'
-		f' opacity="{1 if p["grup"] in dahil else .15}" d="{_yol(p["dis"], 0, 0, k, p["delikler"])}"/>' for p in c["parcalar"])
+	yollar = ""
+	for p in c["parcalar"]:
+		ortak = f'fill="{p["renk"] if p["renk"].startswith("#") else "#999999"}" stroke="#888" stroke-width=".5" opacity="{1 if p["grup"] in dahil else .15}"'
+		yollar += f'<path {ortak} fill-rule="evenodd" d="{_yol(p["dis"], 0, 0, k, p["delikler"])}"/>'
+		yollar += "".join(f'<path {ortak} d="{_yol(e, 0, 0, k)}"/>' for e in p["ekler"])
 	bolum = [_kutu(f"Programın okuduğu parçalar: {_cm(c['en'])} × {_cm(c['boy'])} cm", c["en"] * k, c["boy"] * k, yollar, "Soluk görünen gruplar hesaba katılmaz.")]
 	gorulen = {}
 	for s in hesap.malzemeler:
@@ -231,34 +234,59 @@ def resim(hesap):
 
 
 def _yerlesim_resmi(g):
-	y, ps = g["y"], g["ps"]
-	k = min(900 / max(y["levhalar"]), 260 / y["en"])
+	"""Her tabaka ayrı çizilir: kullanılan bölüm beyaz, artan bölüm taralı. Boy soldan sağa."""
+	y, ps, en = g["y"], g["ps"], g["y"]["en"]
+	tabaka_boyu = y["tabaka_boyu"]
+	uzun = tabaka_boyu or max(y["levhalar"])
+	k = min(860 / uzun, 330 / en)
 	sekil, ust = "", 0
-	for no, boy in enumerate(y["levhalar"][:6]):
-		# Tabaka yatık çizilir: boy soldan sağa
-		sekil += f'<rect x="0" y="{ust:.1f}" width="{boy * k:.1f}" height="{y["en"] * k:.1f}" fill="#fff" stroke="#555"/>'
+	for no, boy in enumerate(y["levhalar"][:EN_COK_RESIM]):
+		h = en * k
+		if tabaka_boyu:
+			ad = f"Tabaka {no + 1}: {_cm(en)} × {_cm(tabaka_boyu)} cm, kullanılan {_cm(boy)} cm"
+			if tabaka_boyu - boy > 1:
+				ad += f", artan {_cm(tabaka_boyu - boy)} cm"
+		else:
+			ad = f"Rulo: {_cm(en)} cm en, giden {_cm(boy)} cm"
+		sekil += f'<text x="0" y="{ust + 13:.1f}" font-size="13" fill="#333">{_kacis(ad)}</text>'
+		ust += 20
+		sekil += f'<rect x="0" y="{ust:.1f}" width="{uzun * k if tabaka_boyu else boy * k:.1f}" height="{h:.1f}" fill="#dcdcdc" stroke="#444"/>'
+		sekil += f'<rect x="0" y="{ust:.1f}" width="{boy * k:.1f}" height="{h:.1f}" fill="#fff" stroke="#444"/>'
 		for r in y["yerler"]:
 			if r["levha"] != no:
 				continue
 			x, z = r["x"] * y["hucre"] + y["kenar"], r["y"] * y["hucre"] + y["kenar"]
 			if r["ek"]:
-				sekil += (f'<rect x="{z * k:.1f}" y="{ust + (y["en"] - x - r["en"] * y["hucre"]) * k:.1f}" width="{r["boy"] * y["hucre"] * k:.1f}" height="{r["en"] * y["hucre"] * k:.1f}"'
-					' fill="#f3c98b" stroke="#a60" stroke-dasharray="4 3"/>')
+				sekil += (f'<rect x="{z * k:.1f}" y="{ust + (en - x - r["en"] * y["hucre"]) * k:.1f}" width="{r["boy"] * y["hucre"] * k:.1f}"'
+					f' height="{r["en"] * y["hucre"] * k:.1f}" fill="#f3c98b" stroke="#a60" stroke-dasharray="4 3"/>')
 				continue
 			# 90° çevrilir; eksenleri yalnızca değiştirmek harfleri aynalardı
-			p = [(b + z, y["en"] - a - x) for a, b in yerlesim.dondur(ps[r["no"]]["dis"], r["aci"])]
-			sekil += f'<path fill="#9ec5e8" stroke="#2a6496" stroke-width=".6" d="{_yol(p, 0, ust / k, k)}"/>'
-		ust += y["en"] * k + 8
-	baslik = f"{', '.join(g['ad'])}{' / ' + g['grup'] if g['grup'] else ''}: {_cm(y['en'])} cm en × {_cm(y['uzunluk'])} cm boy"
-	alt = f"Doluluk %{y['doluluk'] * 100:.0f}"
-	if y["tabaka"] > 1:
+			parca = ps[r["no"]]
+			tum = [n for d in (parca["dis"], *parca["ekler"]) for n in d]
+			tasi = lambda p: [(b + z, en - a - x) for a, b in yerlesim.dondur(p, r["aci"], tum)]
+			renk = parca["renk"] if parca["renk"].startswith("#") else "#999999"
+			sekil += (f'<path fill="{renk}" fill-opacity=".8" stroke="#333" stroke-width=".6"'
+				f' fill-rule="evenodd" d="{_yol(tasi(parca["dis"]), 0, ust / k, k, [tasi(d) for d in parca["delikler"]])}"/>')
+			for e in parca["ekler"]:
+				sekil += f'<path fill="{renk}" fill-opacity=".8" stroke="#333" stroke-width=".6" d="{_yol(tasi(e), 0, ust / k, k)}"/>'
+		if tabaka_boyu and tabaka_boyu - boy > 1:
+			sekil += f'<line x1="{boy * k:.1f}" y1="{ust:.1f}" x2="{boy * k:.1f}" y2="{ust + h:.1f}" stroke="#c00" stroke-width="1.5" stroke-dasharray="7 4"/>'
+		ust += h + 14
+	baslik = f"{', '.join(g['ad'])}{' / ' + g['grup'] if g['grup'] else ''}"
+	alt = f"Toplam giden: {_cm(en)} × {_cm(y['uzunluk'])} cm ({_m2(y['uzunluk'] * en)} m²)"
+	if tabaka_boyu:
 		alt += f", {y['tabaka']} tabaka"
-	if y["kismi"] or len(y["levhalar"]) > 6:
+	alt += f", doluluk %{y['doluluk'] * 100:.0f}"
+	if y["kismi"] or len(y["levhalar"]) > EN_COK_RESIM:
 		alt += ". Resimde bir kısmı gösteriliyor."
-	return _kutu(baslik, max(y["levhalar"]) * k, ust, sekil, alt)
+	return _kutu(baslik, uzun * k, ust, sekil, alt)
+
+
+def _m2(mm2):
+	return f"{mm2 / 1e6:.2f}".replace(".", ",")
 
 
 def _kutu(baslik, en, boy, icerik, alt=""):
 	return (f'<div style="margin-bottom:18px"><div style="font-weight:600;margin-bottom:6px">{_kacis(baslik)}</div>'
-		f'<svg viewBox="-2 -2 {en + 4:.0f} {boy + 4:.0f}" style="width:100%;max-width:{en + 4:.0f}px;height:auto;background:#f4f4f4" role="img">{icerik}</svg>'
+		f'<svg viewBox="-2 -2 {en + 4:.0f} {boy + 4:.0f}" style="width:100%;max-width:{en + 4:.0f}px;height:auto;background:#fff" role="img">{icerik}</svg>'
 		f'<div class="text-muted small" style="margin-top:4px">{_kacis(alt)}</div></div>')

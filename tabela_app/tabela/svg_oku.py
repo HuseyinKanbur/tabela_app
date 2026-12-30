@@ -128,7 +128,8 @@ class _Okuyucu:
 		kutu = birlestir([p["kutu"] for p in tekil])
 		for p in tekil:
 			p["dis"] = [(x - kutu[0], y - kutu[1]) for x, y in p["dis"]]
-			p["delikler"] = [[(x - kutu[0], y - kutu[1]) for x, y in d] for d in p["delikler"]]
+			for ad in ("delikler", "ekler"):
+				p[ad] = [[(x - kutu[0], y - kutu[1]) for x, y in d] for d in p[ad]]
 			p["kutu"] = (p["kutu"][0] - kutu[0], p["kutu"][1] - kutu[1], p["kutu"][2] - kutu[0], p["kutu"][3] - kutu[1])
 		return {"en": kutu[2] - kutu[0], "boy": kutu[3] - kutu[1], "parcalar": tekil, "uyarilar": self.uyarilar}
 
@@ -479,25 +480,81 @@ def _icinde(nokta, p):
 	return ic
 
 
+def _ayri_cevre(p, digerleri):
+	"""Başka konturun içinde kalan kenarlar kesilmez, çevreye katılmaz."""
+	toplam = 0
+	for i in range(len(p)):
+		a, b = p[i - 1], p[i]
+		boy = math.dist(a, b)
+		n = min(max(math.ceil(boy / 2), 1), 500)
+		for j in range(n):
+			o = (a[0] + (b[0] - a[0]) * (j + 0.5) / n, a[1] + (b[1] - a[1]) * (j + 0.5) / n)
+			if not any(_icinde(o, d) for d in digerleri):
+				toplam += boy / n
+	return toplam
+
+
+def _ortak_alan(p, q):
+	k, m = kutusu(p), kutusu(q)
+	x0, y0, x1, y1 = max(k[0], m[0]), max(k[1], m[1]), min(k[2], m[2]), min(k[3], m[3])
+	if x0 >= x1 or y0 >= y1:
+		return 0
+	n, ic = 24, 0
+	for i in range(n):
+		for j in range(n):
+			o = (x0 + (i + 0.5) * (x1 - x0) / n, y0 + (j + 0.5) * (y1 - y0) / n)
+			ic += _icinde(o, p) and _icinde(o, q)
+	return (x1 - x0) * (y1 - y0) * ic / n ** 2
+
+
+def _iliski(x, y):
+	"""x'in y'ye göre durumu: ic (tamamı içinde), bagli (kısmen üst üste) veya ayri."""
+	k, m = x["kutu"], y["kutu"]
+	if k[0] >= m[2] or k[2] <= m[0] or k[1] >= m[3] or k[3] <= m[1] or x["alan"] > y["alan"] * 0.9999:
+		return "ayri"
+	p = x["p"]
+	adim = max(len(p) // 40, 1)
+	# Köşe başka konturun kenarına değebilir; kenar ortaları daha güvenli
+	orta = [((p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2) for i in range(0, len(p), adim)]
+	ic = sum(_icinde(o, y["p"]) for o in orta) / len(orta)
+	if ic > 0.98:
+		return "ic"
+	return "bagli" if ic > 0.02 else "ayri"
+
+
 def _parcala(konturlar, grup, renk):
-	"""Konturları iç içeliğe göre dış sınır ve göbek olarak ayırır (O, A, B gibi harfler)."""
+	"""Konturları dış sınır, göbek (O, A, B) ve gövdeye binen ek (Ç, Ş kuyruğu) olarak ayırır."""
 	k = [{"p": p, "alan": alan(p), "kutu": kutusu(p)} for p in konturlar]
 	k = sorted((x for x in k if x["alan"] > 0.01), key=lambda x: -x["alan"])
 	for i, x in enumerate(k):
-		# Köşe başka konturun kenarına değebilir; kenar ortası daha güvenli
-		a, b = x["p"][0], x["p"][1]
-		orta = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-		saran = [y for y in k[:i] if y["kutu"][0] <= orta[0] <= y["kutu"][2] and y["kutu"][1] <= orta[1] <= y["kutu"][3]
-			and x["alan"] < y["alan"] * 0.9999 and _icinde(orta, y["p"])]
-		x["derinlik"], x["ust"] = len(saran), saran[-1] if saran else None
+		saran, bagli = [], None
+		for y in k[:i]:
+			durum = _iliski(x, y)
+			if durum == "ic":
+				saran.append(y)
+			elif durum == "bagli" and y["derinlik"] % 2 == 0:
+				bagli = y
+		x["derinlik"], x["ust"], x["bagli"] = len(saran), saran[-1] if saran else None, bagli
 	parcalar = {}
-	for i, x in enumerate(k):
-		if x["derinlik"] % 2 == 0:
-			parcalar[id(x)] = {"grup": grup, "renk": renk, "dis": x["p"], "delikler": [], "kutu": x["kutu"], "alan": x["alan"], "brut": x["alan"],
-				"dis_cevre": cevre(x["p"]), "ic_cevre": 0.0}
+	for x in k:
+		if x["bagli"] is not None and id(x["bagli"]) in parcalar:
+			u = parcalar[id(x["bagli"])]
+			u["ekler"].append(x["p"])
+			parcalar[id(x)] = u
+		elif x["derinlik"] % 2 == 0:
+			parcalar[id(x)] = {"grup": grup, "renk": renk, "dis": x["p"], "ekler": [], "delikler": []}
 		elif id(x["ust"]) in parcalar:
-			u = parcalar[id(x["ust"])]
-			u["delikler"].append(x["p"])
-			u["alan"] -= x["alan"]
-			u["ic_cevre"] += cevre(x["p"])
-	return list(parcalar.values())
+			parcalar[id(x["ust"])]["delikler"].append(x["p"])
+
+	sonuc = {id(u): u for u in parcalar.values()}
+	for u in sonuc.values():
+		dislar = [u["dis"], *u["ekler"]]
+		brut = 0
+		for i, p in enumerate(dislar):
+			brut += alan(p) - sum(_ortak_alan(p, q) for q in dislar[:i])
+		u["kutu"] = birlestir([kutusu(p) for p in dislar])
+		u["brut"] = brut
+		u["alan"] = brut - sum(alan(d) for d in u["delikler"])
+		u["dis_cevre"] = sum(_ayri_cevre(p, dislar[:i] + dislar[i + 1:]) for i, p in enumerate(dislar)) if u["ekler"] else cevre(u["dis"])
+		u["ic_cevre"] = sum(cevre(d) for d in u["delikler"])
+	return list(sonuc.values())

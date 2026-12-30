@@ -4,7 +4,7 @@
  "module": "Tabela",
  "engine": "InnoDB",
  "creation": "2026-12-30 00:00:00.000000",
- "modified": "2026-12-30 15:40:00.000000",
+ "modified": "2026-12-30 16:30:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "actions": [],
@@ -34,6 +34,7 @@
   "sb_grup",
   "gruplar",
   "uyarilar",
+  "sb_yerlesim",
   "onizleme",
   "sb1",
   "malzemeler",
@@ -216,6 +217,12 @@
    "read_only": 1,
    "no_copy": 1,
    "depends_on": "uyarilar"
+  },
+  {
+   "fieldname": "sb_yerlesim",
+   "fieldtype": "Section Break",
+   "label": "Tabakaya Yerleşim",
+   "depends_on": "svg_dosya"
   },
   {
    "fieldname": "onizleme",

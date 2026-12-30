@@ -39,6 +39,25 @@ class TabelaHesabi(Document):
 			gruplari_yaz(self, c)
 			self.en_cm, self.boy_cm = flt(c["en"] / 10, 1), flt(c["boy"] / 10, 1)
 			self.svg_iz = c["iz"]
+			self.varsayilani_ekle()
+
+	def varsayilani_ekle(self):
+		"""Boş hesaba çizim gelince ayarlardaki ürünün malzeme ve işçiliklerini koyar."""
+		if self.sablon or self.malzemeler or self.iscilikler:
+			return
+		urun = frappe.db.get_single_value("Tabela Ayarlari", "varsayilan_urun")
+		if urun and frappe.db.get_value("Tabela Hesabi", urun, "sablon"):
+			self.urunu_yaz(frappe.get_doc("Tabela Hesabi", urun))
+
+	def urunu_yaz(self, kaynak, grup=None):
+		for s in kaynak.malzemeler:
+			self.append("malzemeler", {"grup": grup, "malzeme": s.malzeme, "olcu": s.olcu, "katsayi": s.katsayi, "en": s.en, "fire": s.fire,
+				"uzunluk": s.uzunluk if (s.olcu or "Elle") == "Elle" else 0})
+		for s in kaynak.iscilikler:
+			self.append("iscilikler", {"grup": grup, "islem": s.islem, "olcu": s.olcu, "katsayi": s.katsayi, "dakika": s.dakika, "kisi": s.kisi,
+				"miktar": s.miktar if (s.olcu or "Elle") == "Elle" else 0})
+		for s in kaynak.fasonlar:
+			self.append("fasonlar", {"fason_isi": s.fason_isi, "tedarikci": s.tedarikci, "tutar": s.tutar})
 
 	def tumunu_hesapla(self):
 		self.fiyatlari_getir(hepsi=self.is_new())
@@ -49,6 +68,8 @@ class TabelaHesabi(Document):
 		else:
 			o = Olcum(self)
 			o.uygula()
+			if self.svg_dosya and not self.malzemeler and not frappe.db.count("Tabela Malzeme"):
+				o.uyar("Malzeme listesi boş. Ayarlar'a fiyat dosyasını ekleyip Fiyatları Yükle'ye basın.")
 			self.uyarilar = "\n".join([*(self.flags.cizim_uyari or []), *o.uyarilar]) or None
 		self.hesapla()
 
@@ -149,9 +170,8 @@ def fiyat_guncelle(name):
 	return doc.maliyet
 
 
-@frappe.whitelist(methods=["POST"])
-def onizle(doc):
-	"""Kaydetmeden hesaplar; ekran her değişiklikte bunu çağırır."""
+def _ekrandan(doc):
+	"""Ekrandaki (kaydedilmemiş olabilir) hesabı hesaplanmış olarak döndürür."""
 	doc = frappe.get_doc(json.loads(doc) if isinstance(doc, str) else doc)
 	if not isinstance(doc, TabelaHesabi):
 		frappe.throw("Geçersiz istek.")
@@ -162,6 +182,13 @@ def onizle(doc):
 		doc.adet = 1
 	doc.cizimi_isle()
 	doc.tumunu_hesapla()
+	return doc
+
+
+@frappe.whitelist(methods=["POST"])
+def onizle(doc):
+	"""Kaydetmeden hesaplar; ekran her değişiklikte bunu çağırır."""
+	doc = _ekrandan(doc)
 	alan = lambda s, adlar: {k: s.get(k) for k in adlar}
 	return {
 		"malzemeler": {s.name: alan(s, ("olcu", "katsayi", "uzunluk", "en", "miktar", "birim_fiyat", "tutar", "hesap_tipi", "kaynak")) for s in doc.malzemeler},
@@ -170,15 +197,13 @@ def onizle(doc):
 	}
 
 
-@frappe.whitelist()
-def cizim_resmi(name):
-	doc = frappe.get_doc("Tabela Hesabi", name)
-	doc.check_permission("read")
-	return resim(doc)
+@frappe.whitelist(methods=["POST"])
+def cizim_resmi(doc):
+	return resim(_ekrandan(doc))
 
 
 @frappe.whitelist(methods=["POST"])
-def urun_ekle(name, sablon, grup=None):
+def urun_ekle(name, sablon, grup=None, yerine=0):
 	"""Ürün şablonundaki malzeme ve işlemleri hesaba, istenen parça grubuna bağlayarak ekler."""
 	doc = frappe.get_doc("Tabela Hesabi", name, for_update=True)
 	doc.check_permission("write")
@@ -188,14 +213,9 @@ def urun_ekle(name, sablon, grup=None):
 		frappe.throw("Listeden bir ürün şablonu seçin.")
 	if grup and grup not in [g.grup for g in doc.gruplar]:
 		frappe.throw("Parça grubu çizimde yok.")
-	for s in kaynak.malzemeler:
-		doc.append("malzemeler", {"grup": grup, "malzeme": s.malzeme, "olcu": s.olcu, "katsayi": s.katsayi, "en": s.en, "fire": s.fire,
-			"uzunluk": s.uzunluk if (s.olcu or "Elle") == "Elle" else 0})
-	for s in kaynak.iscilikler:
-		doc.append("iscilikler", {"grup": grup, "islem": s.islem, "olcu": s.olcu, "katsayi": s.katsayi, "dakika": s.dakika, "kisi": s.kisi,
-			"miktar": s.miktar if (s.olcu or "Elle") == "Elle" else 0})
-	for s in kaynak.fasonlar:
-		doc.append("fasonlar", {"fason_isi": s.fason_isi, "tedarikci": s.tedarikci, "tutar": s.tutar})
+	if cint(yerine):
+		doc.malzemeler, doc.iscilikler, doc.fasonlar = [], [], []
+	doc.urunu_yaz(kaynak, grup)
 	doc.save()
 
 

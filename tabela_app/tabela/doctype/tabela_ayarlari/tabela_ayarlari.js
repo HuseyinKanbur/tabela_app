@@ -1,4 +1,7 @@
 frappe.ui.form.on("Tabela Ayarlari", {
+	setup(frm) {
+		frm.set_query("varsayilan_urun", () => ({ filters: { sablon: 1 } }));
+	},
 	refresh(frm) {
 		if (!frm.doc.fiyat_dosyasi) return;
 		frm.add_custom_button("Fiyatları Yükle", () => {
