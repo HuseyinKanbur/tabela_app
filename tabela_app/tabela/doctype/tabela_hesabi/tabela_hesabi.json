@@ -31,11 +31,11 @@
   "svg_iz",
   "sb_goster",
   "svg_goster",
+  "sb_yerlesim",
+  "onizleme",
   "sb_grup",
   "gruplar",
   "uyarilar",
-  "sb_yerlesim",
-  "onizleme",
   "sb1",
   "malzemeler",
   "sb2",
@@ -198,6 +198,17 @@
    "label": "Yüklenen Çizim"
   },
   {
+   "fieldname": "sb_yerlesim",
+   "fieldtype": "Section Break",
+   "label": "Dizilmiş Tabakalar",
+   "depends_on": "svg_dosya"
+  },
+  {
+   "fieldname": "onizleme",
+   "label": "Önizleme",
+   "fieldtype": "HTML"
+  },
+  {
    "fieldname": "sb_grup",
    "fieldtype": "Section Break",
    "label": "Çizimdeki Parça Grupları",
@@ -217,17 +228,6 @@
    "read_only": 1,
    "no_copy": 1,
    "depends_on": "uyarilar"
-  },
-  {
-   "fieldname": "sb_yerlesim",
-   "fieldtype": "Section Break",
-   "label": "Tabakaya Yerleşim",
-   "depends_on": "svg_dosya"
-  },
-  {
-   "fieldname": "onizleme",
-   "label": "Önizleme",
-   "fieldtype": "HTML"
   },
   {
    "fieldname": "sb1",

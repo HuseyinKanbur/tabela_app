@@ -39,11 +39,12 @@ class TabelaHesabi(Document):
 			gruplari_yaz(self, c)
 			self.en_cm, self.boy_cm = flt(c["en"] / 10, 1), flt(c["boy"] / 10, 1)
 			self.svg_iz = c["iz"]
-			self.varsayilani_ekle()
+		# Eski veya fiyat dosyasından önce açılmış boş hesap da kaydedilince dolar
+		self.varsayilani_ekle()
 
 	def varsayilani_ekle(self):
 		"""Boş hesaba çizim gelince ayarlardaki ürünün malzeme ve işçiliklerini koyar."""
-		if self.sablon or self.malzemeler or self.iscilikler:
+		if self.flags.ekran or self.sablon or self.malzemeler or self.iscilikler:
 			return
 		urun = frappe.db.get_single_value("Tabela Ayarlari", "varsayilan_urun")
 		if urun and frappe.db.get_value("Tabela Hesabi", urun, "sablon"):
@@ -180,6 +181,7 @@ def _ekrandan(doc):
 	doc.iscilikler = [s for s in doc.iscilikler if s.islem]
 	if cint(doc.adet) < 1:
 		doc.adet = 1
+	doc.flags.ekran = True
 	doc.cizimi_isle()
 	doc.tumunu_hesapla()
 	return doc
@@ -198,8 +200,8 @@ def onizle(doc):
 
 
 @frappe.whitelist(methods=["POST"])
-def cizim_resmi(doc):
-	return resim(_ekrandan(doc))
+def cizim_resmi(doc=None, name=None):
+	return resim(_ekrandan(doc or frappe.get_doc("Tabela Hesabi", name)))
 
 
 @frappe.whitelist(methods=["POST"])

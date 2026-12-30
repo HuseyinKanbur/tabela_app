@@ -6,6 +6,7 @@ import math
 import frappe
 from frappe.utils import cint, flt
 
+from tabela_app import __version__ as surum
 from tabela_app.tabela import svg_oku, yerlesim
 
 ALAN_TIPI = "Alan (m²)"
@@ -212,7 +213,7 @@ def resim(hesap):
 	dahil = {g.grup for g in hesap.gruplar if g.dahil}
 	yollar = ""
 	for p in c["parcalar"]:
-		ortak = f'fill="{p["renk"] if p["renk"].startswith("#") else "#999999"}" stroke="#888" stroke-width=".5" opacity="{1 if p["grup"] in dahil else .15}"'
+		ortak = f'fill="{_dolgu(p["renk"])}" stroke="#888" stroke-width=".5" opacity="{1 if p["grup"] in dahil else .15}"'
 		yollar += f'<path {ortak} fill-rule="evenodd" d="{_yol(p["dis"], 0, 0, k, p["delikler"])}"/>'
 		yollar += "".join(f'<path {ortak} d="{_yol(e, 0, 0, k)}"/>' for e in p["ekler"])
 	bolum = [_kutu(f"Programın okuduğu parçalar: {_cm(c['en'])} × {_cm(c['boy'])} cm", c["en"] * k, c["boy"] * k, yollar, "Soluk görünen gruplar hesaba katılmaz.")]
@@ -228,9 +229,33 @@ def resim(hesap):
 			gorulen[iz]["ad"].append(s.malzeme)
 		else:
 			gorulen[iz] = {"ad": [s.malzeme], "y": y, "ps": o.parcalar(s.grup), "grup": s.grup}
-	for g in gorulen.values():
-		bolum.append(_yerlesim_resmi(g))
-	return "".join(bolum)
+	tabakalar = [_yerlesim_resmi(g) for g in gorulen.values()]
+	if not tabakalar:
+		tabakalar = [_ornek_yerlesim(o)]
+	# Önce tabakalar, en altta programın okuduğu çizim
+	return "".join(tabakalar + bolum) + f'<div class="text-muted small">Tabela {surum}. Büyütmek için resme tıklayın.</div>'
+
+
+def _ornek_yerlesim(o):
+	"""Tabaka malzemesi yoksa da dizim görünsün: fiyata girmez."""
+	ps = o.parcalar(None)
+	if not ps:
+		return _uyari("Hesaba katılan parça yok. Parça Grupları tablosunda en az birini işaretleyin.")
+	y = yerlesim.yerlestir(ps, 1350, 3050, adet=o.adet)
+	return _uyari("Hesapta tabaka malzemesi yok. Aşağıdaki örnek dizim fiyata girmez. Ürün Ekle'ye basın veya Ayarlar'dan fiyat dosyasını yükleyin.") + _yerlesim_resmi(
+		{"ad": ["Örnek dizim"], "y": y, "ps": ps, "grup": None})
+
+
+def _uyari(yazi):
+	return f'<div class="alert alert-warning" style="margin-bottom:12px">{_kacis(yazi)}</div>'
+
+
+def _dolgu(renk):
+	"""Beyaz ve çok açık harfler beyaz tabakada kaybolmasın."""
+	if not renk.startswith("#"):
+		return "#9ec5e8"
+	r, g, b = (int(renk[i:i + 2], 16) for i in (1, 3, 5))
+	return "#9ec5e8" if 0.299 * r + 0.587 * g + 0.114 * b > 215 else renk
 
 
 def _yerlesim_resmi(g):
@@ -264,7 +289,7 @@ def _yerlesim_resmi(g):
 			parca = ps[r["no"]]
 			tum = [n for d in (parca["dis"], *parca["ekler"]) for n in d]
 			tasi = lambda p: [(b + z, en - a - x) for a, b in yerlesim.dondur(p, r["aci"], tum)]
-			renk = parca["renk"] if parca["renk"].startswith("#") else "#999999"
+			renk = _dolgu(parca["renk"])
 			sekil += (f'<path fill="{renk}" fill-opacity=".8" stroke="#333" stroke-width=".6"'
 				f' fill-rule="evenodd" d="{_yol(tasi(parca["dis"]), 0, ust / k, k, [tasi(d) for d in parca["delikler"]])}"/>')
 			for e in parca["ekler"]:
@@ -288,5 +313,5 @@ def _m2(mm2):
 
 def _kutu(baslik, en, boy, icerik, alt=""):
 	return (f'<div style="margin-bottom:18px"><div style="font-weight:600;margin-bottom:6px">{_kacis(baslik)}</div>'
-		f'<svg viewBox="-2 -2 {en + 4:.0f} {boy + 4:.0f}" style="width:100%;max-width:{en + 4:.0f}px;height:auto;background:#fff" role="img">{icerik}</svg>'
+		f'<svg viewBox="-2 -2 {en + 4:.0f} {boy + 4:.0f}" style="width:100%;max-width:{en + 4:.0f}px;height:auto;background:#fff;cursor:zoom-in" role="img">{icerik}</svg>'
 		f'<div class="text-muted small" style="margin-top:4px">{_kacis(alt)}</div></div>')

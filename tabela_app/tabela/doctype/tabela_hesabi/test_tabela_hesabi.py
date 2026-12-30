@@ -183,3 +183,11 @@ class TestSvgHesabi(FrappeTestCase):
 		self.assertEqual(k.parca, 2)
 		self.assertAlmostEqual(k.alan_m2, 0.06 + 0.09 + 0.01, 3)
 		self.assertAlmostEqual(k.dis_cevre_m, 1.4 + 1.2 + 0.2, 2)
+
+	def test_malzemesiz_de_tabaka_gorunur(self):
+		from tabela_app.tabela.doctype.tabela_hesabi.tabela_hesabi import cizim_resmi
+		d = self.cizimli()
+		r = cizim_resmi(name=d.name)
+		self.assertIn("Tabaka 1: 135 × 305 cm", r)
+		self.assertIn("fiyata girmez", r)
+		self.assertNotIn('fill="#FFFFFF"', r)

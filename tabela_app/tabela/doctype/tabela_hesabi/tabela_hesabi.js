@@ -48,7 +48,7 @@ function svg_goster(frm) {
 	const resim = (yukseklik) =>
 		$('<img alt="Yüklenen SVG çizimi">')
 			.attr("src", encodeURI(decodeURI(adres)))
-			.css({ width: "100%", maxHeight: yukseklik, objectFit: "contain", background: "#fff", border: "1px solid var(--border-color)", borderRadius: "8px", padding: "8px" });
+			.css({ width: "100%", maxHeight: yukseklik, objectFit: "contain", background: "#e9ecef", border: "1px solid var(--border-color)", borderRadius: "8px", padding: "8px" });
 	resim("420px")
 		.css("cursor", "zoom-in")
 		.on("click", () => {
@@ -63,6 +63,11 @@ function svg_goster(frm) {
 
 function onizleme_goster(frm) {
 	const kutu = $(frm.fields_dict.onizleme.wrapper);
+	kutu.off("click").on("click", "svg", function () {
+		const d = new frappe.ui.Dialog({ title: "Dizilmiş Tabakalar", size: "extra-large" });
+		$(this).clone().css({ maxWidth: "100%", width: "100%", cursor: "default" }).appendTo(d.body);
+		d.show();
+	});
 	if (!frm.doc.svg_dosya) {
 		kutu.empty();
 		return;
@@ -74,6 +79,9 @@ function onizleme_goster(frm) {
 		args: { doc: frm.doc },
 		callback: (r) => {
 			if (sira === frm._resim_sira) kutu.html(r.message || "");
+		},
+		error: () => {
+			if (sira === frm._resim_sira) kutu.text("Tabakalar çizilemedi. Ekrandaki hata mesajını kontrol edin.");
 		},
 	});
 }
