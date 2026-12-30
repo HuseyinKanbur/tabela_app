@@ -1,1 +1,31 @@
-# tabela_app
+# Tabela: ERPNext 15 ve 16 için üretim takibi
+
+## Kurulum
+
+Önce bir deneme sitesine kurun ve canlı sitenin yedeğini alın. Sonra:
+
+```bash
+bench get-app https://github.com/HuseyinKanbur/tabela_app
+bench --site <site-adi> install-app tabela_app
+bench --site <site-adi> migrate
+bench restart
+```
+
+Uygulama özel kod içerdiği için sunucuda bench erişimi gerekir.
+
+## İlk ayar
+
+1. Ustalara **Tabela Usta**, atölye sorumlusuna **Tabela Yonetici** rolünü verin.
+2. Sattığınız tabela ürünlerinde **Tabela Tipi** alanını doldurun.
+3. **Tabela Tipi** listesinden aşamaları ve tahmini süreleri düzenleyin.
+
+## Kullanım
+
+- Satış siparişi onaylanınca, tabela tipi olan her satır için bir **Tabela İşi** açılır.
+- Usta kartta **Başla**, **Durdur** ve **Bitir** düğmelerini kullanır. Gün sonunda **Durdur** denmezse gece de süreye eklenir.
+- Pano: Tabela İşi listesi > Kanban > **Tabela Üretim**. Kart sürüklenerek aşama değişmez.
+- "Sadece Işıklı İşlerde" işaretli aşamalar ışıksız işlere eklenmez.
+
+## Bu sürümde olmayanlar
+
+QR kod, stoktan malzeme düşümü, maliyet raporu, bildirim ve aynı anda yürüyen paralel aşamalar.

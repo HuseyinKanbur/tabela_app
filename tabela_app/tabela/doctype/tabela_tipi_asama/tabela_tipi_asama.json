@@ -1,0 +1,49 @@
+{
+ "doctype": "DocType",
+ "name": "Tabela Tipi Asama",
+ "module": "Tabela",
+ "engine": "InnoDB",
+ "creation": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "actions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "asama",
+  "tahmini_saat",
+  "sadece_isikli"
+ ],
+ "fields": [
+  {
+   "fieldname": "asama",
+   "label": "Aşama",
+   "fieldtype": "Select",
+   "options": "Kesim\nBüküm\nKaynak\nPolisaj\nBoya\nBaskı ve Folyo\nLED Montaj\nBirleştirme\nElektrik Test\nPaketleme",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "tahmini_saat",
+   "label": "Tahmini Süre (saat)",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "sadece_isikli",
+   "label": "Sadece Işıklı İşlerde",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "columns": 3,
+   "default": "0"
+  }
+ ],
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 1
+}

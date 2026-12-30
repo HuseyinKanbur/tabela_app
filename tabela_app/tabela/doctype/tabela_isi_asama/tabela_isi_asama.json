@@ -1,0 +1,97 @@
+{
+ "doctype": "DocType",
+ "name": "Tabela Isi Asama",
+ "module": "Tabela",
+ "engine": "InnoDB",
+ "creation": "2026-12-30 00:00:00.000000",
+ "modified": "2026-12-30 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "actions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "asama",
+  "durum",
+  "sure_dk",
+  "tahmini_saat",
+  "personel",
+  "bitis",
+  "baslangic",
+  "son_baslangic"
+ ],
+ "fields": [
+  {
+   "fieldname": "asama",
+   "label": "Aşama",
+   "fieldtype": "Select",
+   "options": "Kesim\nBüküm\nKaynak\nPolisaj\nBoya\nBaskı ve Folyo\nLED Montaj\nBirleştirme\nElektrik Test\nPaketleme",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "durum",
+   "label": "Durum",
+   "fieldtype": "Select",
+   "options": "Bekliyor\nDevam Ediyor\nDurduruldu\nTamamlandı\nAtlandı",
+   "default": "Bekliyor",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "sure_dk",
+   "label": "Süre (dk)",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "tahmini_saat",
+   "label": "Tahmini (saat)",
+   "fieldtype": "Float",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "personel",
+   "label": "Yapan",
+   "fieldtype": "Link",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "bitis",
+   "label": "Bitiş",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "baslangic",
+   "label": "İlk Başlangıç",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "son_baslangic",
+   "label": "Son Başlangıç",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 1
+}
